@@ -515,12 +515,12 @@ ok(REVELACOES.find(r => r.id === "historia")?.padrao === 5 || REVELACOES.find(r 
     const g2 = S.gerarHui({ q1: "A", q2: "A", q3: "A", q4: "A", q5: "F", q6: "vencer" }, { existentes: [{ nome: "Vontade Inquebrável: Vencer", tecnicas: ["Golpe da Obstinação"] }] });
     ok(g2.nome !== "Vontade Inquebrável: Vencer" && !g2.tecnicas.some(t => t.nome === "Golpe da Obstinação"), "HUI gerada não repete nomes do mundo");
   }
-  { const { GRIMORIO } = await import("../../epm-ficha/scripts/grimorio-dados.mjs");
+  { const { GRIMORIO } = await import("/home/claude/epm-ficha/scripts/grimorio-dados.mjs");
     const foco = GRIMORIO.magias.filter(m => m.foco);
     ok(foco.length === 16 && foco.every(m => m.campos["Custo PM"] === String({ 1: 6, 2: 10, 3: 14, 4: 18 }[m.circulo])), "16 magias de Foco viraram magias comuns com o PM do círculo");
     ok(new Set(GRIMORIO.magias.map(m => m.id)).size === GRIMORIO.magias.length, "grimório sem ids repetidos");
   }
-  { const BE = await import("../../epm-ficha/scripts/bestiario.mjs");
+  { const BE = await import("/home/claude/epm-ficha/scripts/bestiario.mjs");
     ok(BE.BESTIARIO.length >= 75 && new Set(BE.BESTIARIO.map(m => m.id)).size === BE.BESTIARIO.length, `Bestiário com ${BE.BESTIARIO.length} modelos sem repetir`);
     ok(["umbra", "briavoterna", "genesis"].every(r => BE.BESTIARIO.filter(m => m.regiao === r).length >= 20), "Bestiário: 20+ modelos em cada era");
   }

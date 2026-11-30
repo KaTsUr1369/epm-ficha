@@ -80,9 +80,9 @@ async function renomearTiposDano(itens) {
   let n = 0;
   for (const doc of [...(game.actors ?? []), ...itens]) {
     const f = doc.flags?.[FLAG];
-    if (!f || f.tiposDanoV2) continue;
+    if (!f || f.tiposDanoV3) continue;
     const upd = trocasTiposDano(f, TIPOS_DANO_ANTIGOS);
-    await doc.update({ ...upd, [`${P}.tiposDanoV2`]: true }, { render: false });
+    await doc.update({ ...upd, [`${P}.tiposDanoV3`]: true }, { render: false });
     if (Object.keys(upd).length) n++;
   }
   return n;
@@ -650,6 +650,24 @@ export async function kits091() {
 }
 
 /** Dobro e Passo (0.9.2): virou ação livre; as fichas que já têm a habilidade acompanham. */
+/** Tabela de inimigos recalibrada (0.9.3): NPCs criados pela tabela e com a Vida intocada ganham os números novos. */
+export async function inimigos093() {
+  const I = await import("./inimigos-nivel.mjs");
+  let n = 0;
+  for (const a of game.actors ?? []) {
+    const f = a.flags?.[FLAG];
+    if (!f || f.inimigos093 || a.type !== "npc") continue;
+    const ref = f.npc?.referencia;
+    if (ref?.nivel && ref.tipo && Number(a.system?.attributes?.hp?.max) === Number(ref.pv)) {
+      const gerados = Object.values(f.ataques ?? {}).some(x => x?.gerado);
+      try { await I.aplicarInimigo(a, I.inimigoPorNivel(ref.nivel, ref.tipo, { raridade: ref.raridade ?? f.npc?.raridade ?? "comum", poder: ref.poder ?? I.poderDoMundo() }), { vida: true, ataques: gerados, chat: false }); n++; }
+      catch (err) { console.warn("EPM | inimigos 0.9.3", a.name, err); }
+    }
+    await a.update({ [`${P}.inimigos093`]: true }, { render: false });
+  }
+  return n;
+}
+
 export async function dobroPasso092() {
   const { HABILIDADES_PRONTAS } = await import("./habilidades-prontas.mjs");
   const h = HABILIDADES_PRONTAS.find(x => x.id === "dobro-e-passo");
@@ -699,7 +717,7 @@ export async function migrarMundo() {
   try { const n = await hui090(); if (n) feitos.push(`${n} ficha(s) com a Habilidade Única Inicial (personagens pendentes, NPCs sem)`); } catch (err) { console.warn("EPM | HUI 0.9.0", err); }
   try { const n = await kits091(); if (n) feitos.push(`${n} ficha(s) com os itens do kit inicial trocados pelos do compêndio`); } catch (err) { console.warn("EPM | kits 0.9.1", err); }
   try { const n = await dobroPasso092(); if (n) feitos.push(`${n} Dobro e Passo virou ação livre`); } catch (err) { console.warn("EPM | Dobro e Passo 0.9.2", err); }
-  try { const { padronizarMundo } = await import("./habilidades-padrao.mjs"); const n = await padronizarMundo(itens); if (n) feitos.push(`${n} habilidade(s) e magia(s) no padrão do Grimório, automatizadas pelo texto`); } catch (err) { console.warn("EPM | padronização 0.9.2", err); }
+  try { const n = await inimigos093(); if (n) feitos.push(`${n} NPC(s) com a tabela de inimigos recalibrada`); } catch (err) { console.warn("EPM | inimigos 0.9.3", err); }
   try { avisoAtiradorArcano(); } catch (err) { console.warn("EPM | aviso do Atirador Arcano", err); }
   if (feitos.length) ui.notifications.info(`EPM: fichas antigas atualizadas (${feitos.join("; ")}).`);
   return feitos;

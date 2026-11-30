@@ -5,7 +5,7 @@ const C = await import("/home/claude/epm-ficha/scripts/conteudo-epm.mjs");
 const { lerAtor } = await import("/home/claude/epm-ficha/scripts/context.mjs");
 const m = await C.documentosManual(fs.readFileSync("/home/claude/epm-ficha/README.md", "utf8"));
 const pgs = m.docs[0].pages;
-ok(pgs.length === 5 && pgs.at(-1).name === "Patch notes" && /Versão 0\.8\.2/.test(pgs.at(-1).text.content), "Manual: 5 abas, a última é Patch notes com as versões");
+ok(pgs.length === 9 && pgs.at(-1).name === "Patch notes" && /Versão 0\.8\.2/.test(pgs.at(-1).text.content), "Manual: 9 abas (com Habilidades e HUI, Inimigos, Condições e Créditos), a última é Patch notes com as versões");
 const n = await C.documentosNpcs();
 ok(n.docs.length === C.NPCS_MODELO.length && n.pastas.length === 3, `NPCs modelo: ${n.docs.length} em 3 regiões`);
 {

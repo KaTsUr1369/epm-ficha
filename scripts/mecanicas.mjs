@@ -188,18 +188,6 @@ export async function rolarFormula(actor, formula, rotulo) {
   return roll;
 }
 
-export async function atacarComArma(actor, item, evento) {
-  const { ficha } = estadoAtor(actor);
-  const at = ataqueDeArma(item);
-  const per = ficha.periciaPorId[at.periciaId];
-  const m = modsDoAtaque(at, ficha);
-  return rolarTeste(actor, {
-    rotulo: `Ataque: ${item.name}${per ? ` (${per.nome})` : ""}`,
-    bonus: (per?.total ?? 0) + at.bonusAcerto + m.acerto, evento,
-    desvantagens: ficha.desvantagens.ataques, vantagens: ficha.vantagens.ataques, penalidades: m.acertoFontes
-  });
-}
-
 export async function danoDeArma(actor, item) {
   const formula = danoArma(item);
   if (!formula) return ui.notifications.warn(`${item.name} não tem dano definido. Abra os detalhes do item para escrever a fórmula.`);
@@ -942,13 +930,6 @@ async function cartaoPoder(actor, item, p, forma, { avisos, ficha, rolagem, cust
         label: `${cura ? "Cura" : "Dano"} ${formulaDano}${potente ? " (Magia Potente)" : ""}${somaAfin ? " (Afinidade Elemental)" : ""}`, icone: cura ? "fa-solid fa-heart" : "fa-solid fa-burst"
       });
     }
-    // Condições do efeito (0.9.2): um botão por condição, aplicada nos alvos marcados
-    for (const cid of forma.condicoes ?? []) {
-      const cond = condicaoPorId(cid);
-      if (!cond) continue;
-      botoes.push({ acao: "condicaoAlvo", condicao: cid, rotulo: item.name,
-        label: `${forma.teste.tipo === "resistencia" ? "Falhou" : "Acertou"}? ${cond.label}`, icone: "fa-solid fa-circle-exclamation" });
-    }
     for (const [k, ligado] of Object.entries(forma.requisitos)) if (ligado) requisitos.push(REQUISITOS[k]?.label ?? k);
     // Conjurador: Manipulação Mágica (Nv. 5) e Sobrecarga Mágica (Nv. 37) direto do cartão da magia
     const nivelConj = p.tipo === "magia" ? nivelArquetipo(actor.flags?.[FLAG] ?? {}, "conjurador") : 0;
@@ -1671,7 +1652,7 @@ let chatLigado = false;
  * nos alvos marcados no momento do ataque ou, se não havia, nos alvos marcados agora.
  * O atacante nunca recebe o dano por estar selecionado.
  */
-/** Molhado: o acerto de Relâmpago dobra (vulnerabilidade) e o Molhado termina. */
+/** Molhado: o acerto de Raio dobra (vulnerabilidade) e o Molhado termina. */
 export async function secarMolhado(alvo, tipoDano, dano) {
   if (!dano || !alvo?.statuses?.has?.("epm-molhado") || !alvo.isOwner) return false;
   if (![...(lerTipoDano(tipoDano ?? "").tipos ?? [])].includes("raio")) return false;
@@ -2512,13 +2493,6 @@ export async function rolarAtaque(actor, at, {
   const criada = await ChatMessage.create(mensagem);
   if (falhaCrit) await falhaCritica(actor, at);
   return criada;
-}
-
-export async function definirVidaTemp(actor) {
-  const atual = num(actor.system?.attributes?.hp?.temp);
-  const valor = await perguntarTexto("Vida temporária", "Vida temporária (0 remove)", atual ? String(atual) : "", "Aplicar");
-  if (valor === null) return;
-  await actor.update({ "system.attributes.hp.temp": Math.max(0, Math.floor(num(valor))) });
 }
 
 /** Teste de atributo com as penalidades das condições. */

@@ -349,7 +349,7 @@ export async function usarProjeto(actor, itemId, { sobrecarga = false } = {}) {
   return cartao(actor, html, botoes);
 }
 
-const escolhaTipo = pj => ({ Fogo: "Fogo", Frio: "Gelo", "Relâmpago": "Elétrico", "Água": "Água" })[pj?.variante] ?? "";
+const escolhaTipo = pj => ({ Fogo: "Fogo", Gelo: "Gelo", "Raio": "Elétrico", "Água": "Água" })[pj?.variante] ?? "";
 
 function botoesResistencia(pericia, cd, rotulo, alvos) {
   if (!pericia) return "";

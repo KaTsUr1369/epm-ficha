@@ -26,7 +26,7 @@ const acao = nome => function (ev, alvo) { return this[`_${nome}`](ev, alvo); };
 const ACOES = [
   "trocarAba", "abrirFicha", "focarToken", "comecarCombate", "encerrarCombate", "proximoTurno", "turnoAnterior", "rolarIniciativaNpcs",
   "novoTurnoAtual", "alternarDerrotado", "aplicarRapido", "marcarTodos", "limparMarcados", "darPontos", "descansoGrupo", "recarregarRessonancia", "avancarRelogio", "inicioSessao",
-  "relacaoMultipla", "alternarCondicao", "removerCondicao", "exaustao", "darItem", "darMoedas", "darTransformacao", "abrirCatalogo", "abrirGrimorio", "abrirSiteGrimorio", "rolarTestes", "rolarLivre", "abrirItem",
+  "relacaoMultipla", "alternarCondicao", "removerCondicao", "exaustao", "darItem", "darMoedas", "darTransformacao", "abrirCatalogo", "abrirGrimorio", "rolarTestes", "rolarLivre", "abrirItem",
   "adicionarAoGrupo", "tirarDoGrupo", "restaurarGrupo", "alternarNotion", "mundo", "novasMestre", "huiEscudo",
   "darHabilidadePronta", "darItemPronto", "criarPoderEscudo", "poderDeTextoEscudo",
   "escolherGrupo", "novoGrupo", "renomearGrupo", "apagarGrupo"
@@ -74,6 +74,7 @@ export class EscudoMestre extends HandlebarsApplicationMixin(ApplicationV2) {
     if (op === "prompt") return H.copiar(H.promptDoAtor(actor), "Prompt da HUI");
     if (op === "colar") return H.colarRespostaHui(actor);
     if (op === "montar") return H.montarHui(actor);
+    if (op === "gerar") return H.gerarHuiDoAtor(actor);
     await H.ajustarHui(actor, op);
     return this.render();
   }
@@ -305,7 +306,7 @@ export class EscudoMestre extends HandlebarsApplicationMixin(ApplicationV2) {
       novoRelogio: () => mundo.novoRelogio(), editarRelogio: () => mundo.novoRelogio(id), apagarRelogio: () => mundo.apagarRelogio(id),
       relogioMais: () => mundo.avancarRelogio(id, 1), relogioMenos: () => mundo.avancarRelogio(id, -1),
       novoCodigo: () => mundo.novoCodigo(), editarCodigo: () => mundo.novoCodigo(id), apagarCodigo: () => mundo.apagarCodigo(id),
-      enquete: () => mundo.novaEnquete(), npc: () => mundo.fichaRapidaNpc(), npcCriatura: async () => (await import("./criar-npc.mjs")).criarNpcRapido(), discord: () => mundo.configurarDiscord(), testarDiscord: () => mundo.testarDiscord(),
+      enquete: () => mundo.novaEnquete(), npc: () => mundo.fichaRapidaNpc(), npcCriatura: async () => (await import("./criar-npc.mjs")).criarNpcRapido(), bestiario: async () => (await import("./bestiario.mjs")).abrirBestiario(), discord: () => mundo.configurarDiscord(), testarDiscord: () => mundo.testarDiscord(),
       apagarCompendio: () => mundo.apagarDoCompendio(alvo.dataset.tipo, id),
       chefe: () => mundo.configurarChefe(globalThis.canvas?.tokens?.controlled?.[0]?.actor ?? null),
       calcular: () => {
@@ -645,11 +646,6 @@ export class EscudoMestre extends HandlebarsApplicationMixin(ApplicationV2) {
       } });
     }
     ui.notifications.info(`${t.nome} foi para ${destinos.map(d => d.name).join(", ")} (aba Habilidades → Transformações).`);
-  }
-
-  async _abrirSiteGrimorio() {
-    const { abrirSiteGrimorio } = await import("./grimorio-site.mjs");
-    return abrirSiteGrimorio({});
   }
 
   async _abrirGrimorio() {

@@ -407,7 +407,7 @@ export function registrarLotes(quench) {
         const responder = cfg => respostaPadrao(cfg, { nivel: "10", tipo: "chefe", raridade: "epico", poder: "normal", vida: true, ataques: true, salvarPoder: false });
         await comRespostas([responder], () => I.preencherPeloNivel(ator));
         const npc = ator.flags[FLAG].npc;
-        assert.equal(ator.system.attributes.hp.max, Math.round(551 * 1.6));
+        assert.equal(ator.system.attributes.hp.max, Math.round(I.TABELA_INIMIGOS[9][3][3] * 1.6));
         assert.equal(npc.raridade, "epico");
         assert.equal(npc.custo, 8);
         assert.equal(npc.nd, 10, "ND = nível do inimigo");
@@ -557,6 +557,41 @@ export function registrarLotes(quench) {
         await comRespostas([{ acao: "depois", respostas: { q1: "B" } }], () => H.questionarioHui(c));
         assert.equal(c.flags[FLAG].unicaInicial.estado, "pendente");
       });
+      it("HUI gerada por regras (0.9.3): 4 técnicas (leve, 2 regulares, suprema) dentro do Orçamento e concluível", async () => {
+        const H = await import("./habilidades-ui.mjs");
+        const S = await import("./habilidades-sistema.mjs");
+        const a = await h.ator("HUI gerada", { flags: { nivel: 1, arquetipo: "Combatente", unicaInicial: { estado: "respondida", respostas: RESPOSTAS } } });
+        const r = H.receitaGeradaDoAtor(a);
+        assert.deepEqual(r.tecnicas.map(t => t.peso), ["leve", "regular", "regular", "suprema"]);
+        assert.equal(S.validarHui(r.tecnicas, 1).erros.length, 0, "peso dentro do limite");
+        for (const t of r.tecnicas) assert.equal(S.contaTecnica({ ...t, raridade: S.raridadeHui(t.peso, 1).custo }).erros.length, 0, t.nome);
+        await H.concluirHui(a, r);
+        assert.equal(a.flags[FLAG].unicaInicial.estado, "ativa");
+      });
+      it("migração 0.9.3: NPC da tabela antiga com a Vida intocada ganha a Vida nova; editado fica como está", async () => {
+        const I = await import("./inimigos-nivel.mjs");
+        const M = await import("./migracoes-mundo.mjs");
+        const novo = I.inimigoPorNivel(10, "monstro");
+        const velho = await h.ator("NPC velho", { type: "npc", flags: { npc: { referencia: { nivel: 10, tipo: "monstro", pv: 145 } } }, system: { attributes: { hp: { value: 145, max: 145 } } } });
+        const editado = await h.ator("NPC editado", { type: "npc", flags: { npc: { referencia: { nivel: 10, tipo: "monstro", pv: 145 } } }, system: { attributes: { hp: { value: 200, max: 200 } } } });
+        await M.inimigos093();
+        assert.equal(velho.system.attributes.hp.max, novo.pv);
+        assert.equal(editado.system.attributes.hp.max, 200);
+        assert.ok(velho.flags[FLAG].inimigos093 && editado.flags[FLAG].inimigos093);
+      });
+      it("Bestiário (0.9.3): o modelo vira ficha com defesas, tática, loot e os números do nível", async () => {
+        const BE = await import("./bestiario.mjs");
+        const a = await BE.criarDoBestiario("lobisomem", { nivel: 12 });
+        h.registrar?.(a);
+        try {
+          const n = a.flags[FLAG].npc;
+          assert.equal(n.bestiario, "lobisomem");
+          assert.equal(a.flags[FLAG].nivel, 12, "nível escolhido");
+          assert.ok(String(n.defesas.rd).includes("Prata"), "RD do modelo");
+          assert.ok(Object.values(n.loot).some(l => l.nome === "Couro de Lobo"), "loot do modelo");
+          assert.ok(a.system.attributes.hp.max > 0, "Vida da tabela");
+        } finally { if (!h.registrar) await a?.delete(); }
+      });
       it("HUI: concluir no nível 12 entra no Estágio II, fora dos limites, com raridade pelo peso", async () => {
         const H = await import("./habilidades-ui.mjs");
         const a = await h.ator("HUI ativa", { flags: { nivel: 12, arquetipo: "Combatente", unicaInicial: { estado: "respondida", respostas: RESPOSTAS } } });
@@ -632,10 +667,10 @@ export function registrarLotes(quench) {
         assert.equal((await M.consumirBonusUmaVez(aliado, { soAtaque: false })).length, 0, "um teste comum não gasta o bônus do ataque");
         assert.equal((await M.consumirBonusUmaVez(aliado)).length, 1, "o próximo ataque gasta");
       });
-      it("compêndio de habilidades de exemplo tem os 32 modelos com receita", async () => {
+      it("compêndio de habilidades de exemplo tem os 47 modelos com receita", async () => {
         const C = await import("./conteudo-epm.mjs");
         const { docs } = await C.documentosHabilidades();
-        assert.equal(docs.length, 32);
+        assert.equal(docs.length, 47);
         assert.ok(docs.every(d => d.flags[FLAG].receita?.tecnicas?.length));
       });
     });
@@ -702,6 +737,17 @@ export function registrarLotes(quench) {
         assert.ok(M.estadoAtor(ator).ficha.condicoesAtivas.some(c => c.id === "epm-caido"), "Caído ativo");
         await ator.toggleStatusEffect("epm-caido", { active: false });
         assert.notOk(M.estadoAtor(ator).ficha.condicoesAtivas.some(c => c.id === "epm-caido" && !c.automatica), "Caído desligado");
+      });
+      it("condições básicas com regra (0.9.3): Desprevenido −5 CA e sem Reação; Abalado −2 nos testes", async () => {
+        const M = await import("./mecanicas.mjs");
+        const caAntes = M.estadoAtor(ator).ficha.ca.total;
+        await ator.toggleStatusEffect("epm-desprevenido", { active: true });
+        const f1 = M.estadoAtor(ator).ficha;
+        assert.equal(f1.ca.total, caAntes - 5, "Desprevenido: −5 na CA");
+        await ator.toggleStatusEffect("epm-desprevenido", { active: false });
+        const C = await import("./condicoes.mjs");
+        const semRegra = C.CONDICOES_DADOS.filter(c => c.categoria === "basicas" && /^Efeito definido pelo Mestre/.test(c.efeito ?? ""));
+        assert.equal(semRegra.length, 0, "nenhuma condição básica sem regra");
       });
       it("Engenhoca gasta 1 cena só na primeira ativação da cena", async () => {
         const PJ = await import("./projetos.mjs");
@@ -1020,45 +1066,4 @@ export function registrarLotes(quench) {
       });
     });
   }, { displayName: "EPM: listas e catálogos" });
-
-  quench.registerBatch(`${MODULE_ID}.grimorioSite`, ctx => {
-    const { describe, it, assert, after } = ctx;
-    describe("Grimório do Multiverso e automação pelo texto (0.9.2)", () => {
-      let ator = null;
-      after(async () => { await ator?.delete(); });
-      it("Automação: teste, dano e condições lidos do efeito", async () => {
-        const A = await import("./habilidade-auto.mjs");
-        const a = A.lerAutomacao("Até 9 m. Fortitude CD 10 + Força: 2d8 de dano de Corte; se falhar, fica Lento.");
-        assert.equal(a.teste.pericia, "fortitude");
-        assert.ok(a.dano.formula.includes("2d8"));
-        assert.ok(a.condicoes.includes("epm-lento"));
-      });
-      it("Habilidade feita à mão: Automatizar pelo texto preenche a forma e monta a receita", async () => {
-        const { formaPadrao } = await import("./data.mjs");
-        const P = await import("./habilidades-padrao.mjs");
-        ator = await Actor.create({ name: "Teste Grimório 0.9.2", type: "character" });
-        const [it] = await ator.createEmbeddedDocuments("Item", [{ name: "Corte Teste", type: "feat",
-          flags: { [FLAG]: { origem: "criada", formas: { f1: { ...formaPadrao(0, "Corte"), efeito: "<p>Até 9 m. Fortitude CD 10 + Força: 2d8 de dano de Corte; se falhar, fica Lento.</p>" } } } } }]);
-        await P.padronizarItem(it, { avisar: false });
-        const f = it.flags[FLAG];
-        assert.deepEqual(f.formas.f1.condicoes, ["epm-lento"]);
-        assert.ok(f.receita?.tecnicas?.length);
-        assert.ok(f.padronizada >= 1);
-      });
-      it("Do site para a ficha: magia do Grimório entra pelo id", async () => {
-        const G = await import("./grimorio-app.mjs");
-        const S = await import("./grimorio-site.mjs");
-        ator ??= await Actor.create({ name: "Teste Grimório 0.9.2", type: "character" });
-        const { GRIMORIO } = await import("./grimorio-dados.mjs");
-        const id = GRIMORIO.magias[0].id;
-        assert.ok(G.magiaGrimorioPorId(id));
-        await S.adicionarDoSite(ator, { type: "EPMGrimorio", kind: "magia", id });
-        assert.ok(ator.items.some(i => i.flags[FLAG]?.grimorio === id));
-      });
-      it("Endereço do site configurável", async () => {
-        const S = await import("./grimorio-site.mjs");
-        assert.ok(/^https:\/\//.test(S.urlSite()));
-      });
-    });
-  }, { displayName: "EPM: Grimório do Multiverso (0.9.2)" });
 }

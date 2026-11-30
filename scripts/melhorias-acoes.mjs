@@ -13,9 +13,9 @@ import {
 const P = `flags.${FLAG}`;
 const COBRE_PO = 100;
 const LOTE_CONSUMIVEL = 5;
-const ELEMENTOS = ["Fogo", "Frio", "Ácido", "Relâmpago", "Trovejante", "Venenoso", "Força", "Psíquico", "Sonoro"];
+const ELEMENTOS = ["Fogo", "Gelo", "Ácido", "Raio", "Trovejante", "Venenoso", "Força", "Psíquico", "Sonoro"];
 const CONDICOES_GRACA = ["Apavorado", "Envenenado", "Sangrando", "Atordoado", "Em Chamas"];
-const TIPOS_REVESTIDA = ["Cortante", "Perfurante", "Contundente", "Balístico", "Fogo", "Frio", "Ácido", "Venenoso", "Relâmpago", "Energia", "Explosivo"];
+const TIPOS_REVESTIDA = ["Cortante", "Perfurante", "Contundente", "Balístico", "Fogo", "Gelo", "Ácido", "Venenoso", "Raio", "Energia", "Explosivo"];
 
 async function nota(actor, html, cor = "#8E7CC3") {
   return ChatMessage.create({ speaker: actor ? ChatMessage.getSpeaker({ actor }) : undefined, content: `<div class="epm-chat epm-chat-nota" style="--cor: ${cor}">${html}</div>` });

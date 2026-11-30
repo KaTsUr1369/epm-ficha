@@ -681,34 +681,6 @@ export async function escolherAtaque(actor, titulo, dica) {
   return { tipo, ref };
 }
 
-/** Ressonância de Alma: chama outro personagem seu pela Marca (registra no chat e abre a ficha dele). */
-export async function ressonanciaDeAlma(actor) {
-  const donos = Object.entries(actor.ownership ?? {}).filter(([uid, nivel]) => uid !== "default" && nivel >= 3 && !game.users.get(uid)?.isGM).map(([uid]) => uid);
-  const meus = game.actors.filter(a => a.id !== actor.id && a.type === "character" && (game.user.isGM
-    ? (donos.length ? donos.some(uid => a.testUserPermission(game.users.get(uid), "OWNER")) : true)
-    : a.isOwner));
-  if (!meus.length) return ui.notifications.warn("Nenhum outro personagem seu para chamar pela Marca.");
-  const r = await dialogo({
-    titulo: "Ressonância de Alma", ok: "Chamar", icone: "fa-solid fa-link",
-    content: `<p class="epm-dica">A Marca liga você aos seus outros personagens: escolha quem vem ajudar.</p>
-      <label class="epm-campo"><span>Personagem</span><select name="quem">${meus.map(a => `<option value="${a.id}">${escapar(a.name)}</option>`).join("")}</select></label>
-      <label class="epm-campo"><span>Como ajuda (opcional)</span><input type="text" name="como" placeholder="empresta força, conhecimento, uma habilidade…"></label>`,
-    callback: f => ({ quem: f.quem?.value, como: String(f.como?.value ?? "").trim() })
-  });
-  if (!r?.quem) return;
-  const outro = game.actors.get(r.quem);
-  if (!outro) return;
-  outro.sheet?.render(true);
-  return ChatMessage.create({
-    speaker: falar(actor),
-    content: `<div class="epm-chat epm-chat-ressonancia">
-      <header class="epm-chat-topo"><img src="${escapar(outro.img)}" alt=""><div class="epm-chat-titulos"><h3>Ressonância de Alma</h3>
-      <span class="epm-chat-sub">${escapar(actor.name)} chama ${escapar(outro.name)} pela Marca</span></div></header>
-      ${r.como ? `<p class="epm-chat-texto">${escapar(r.como)}</p>` : ""}
-    </div>`
-  });
-}
-
 /* -------------------------------------------- */
 /*  Treino: pular tempo (timeskip)              */
 /* -------------------------------------------- */

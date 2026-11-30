@@ -708,32 +708,6 @@ export async function usarNocaoVitalidade(actor) {
 /*  Turno e fim de combate                      */
 /* -------------------------------------------- */
 
-/** Início do turno: libera a Manobra, desfaz a conversão da Ação Padrão e cobra Estamina de armaduras (Genesis). */
-export async function inicioDeTurno060(actor) {
-  const dados = actor.flags?.[FLAG] ?? {};
-  const upd = {};
-  if (dados.usos?.manobraTurno) upd[`${P}.usos.manobraTurno`] = false;
-  if (dados.acoes?.convertida) upd[`${P}.acoes.convertida`] = "";
-  const custo = actor.items.filter(i => i.type === "equipment" && i.system?.equipped).reduce((s, i) => s + int(i.flags?.[FLAG]?.estaminaPorTurno), 0);
-  let texto = "";
-  if (custo) {
-    const { ficha } = estadoAtor(actor);
-    Object.assign(upd, calcularPerda(ficha, "pe", custo).updates);
-    texto = `−${custo} PE (armadura)`;
-  }
-  if (Object.keys(upd).length) await actor.update(upd);
-  return texto;
-}
-
-/** Fim de combate: Fúria acaba (dura 1 cena), Projeto Ágil e pacote de munição liberados. */
-export function fimDeCombate060(dados) {
-  const upd = {};
-  if (dados.classeEpm?.furiaAtiva) upd[`${P}.classeEpm.furiaAtiva`] = false;
-  if (dados.usos?.projetoAgil) upd[`${P}.usos.projetoAgil`] = false;
-  if (dados.usos?.pacotes && Object.keys(dados.usos.pacotes).length) upd[`${P}.usos.-=pacotes`] = null;
-  return upd;
-}
-
 /* -------------------------------------------- */
 /*  Métodos da ficha                            */
 /* -------------------------------------------- */
@@ -745,7 +719,7 @@ export const NOMES_ACOES_060 = [
   "restaurarPacto", "nomearCriatura", "furia", "histeria", "racaAtivavel", "imagemTokenEstado", "enquadrarTokenEstado", "limparTokenEstado", "escolherTokenEstado", "posturaGuerreiro", "converterPadrao", "nocaoVitalidade",
   "acaoCompleta", "resgatarCodigo", "novoTitulo", "excluirTitulo", "insanidadeManual", "cumprirPacto",
   "compendioPegar", "compendioEnviar", "compendioAtualizar", "npcRapido", "estudarCriatura", "presencaCriatura", "exemploCriatura",
-  "trilhaRelacao", "rolarComRelacao", "testeTraicao", "novaTrocaBonus", "excluirTrocaBonus", "importarMagias", "abrirGrimorio", "abrirSiteGrimorio",
+  "trilhaRelacao", "rolarComRelacao", "testeTraicao", "novaTrocaBonus", "excluirTrocaBonus", "importarMagias", "abrirGrimorio",
   "armaMagica", "starlightStep", "circuitoAtirador", "sobrecargaArcana", "cargaCamara", "magiaAplicada", "variasArmasMagicas"
 ];
 
@@ -905,7 +879,6 @@ export const METODOS_060 = {
   acaoTesteTraicao(ev, alvo) { return testeTraicao(this.actor, alvo.dataset.relacao); },
   acaoNovaTrocaBonus() { return novaTrocaBonus(this.actor); },
   async acaoAbrirGrimorio() { const { abrirGrimorio } = await import("./grimorio-app.mjs"); return abrirGrimorio({ actor: this.actor }); },
-  async acaoAbrirSiteGrimorio(_ev, alvo) { const { abrirSiteGrimorio } = await import("./grimorio-site.mjs"); return abrirSiteGrimorio({ actor: this.actor, aba: alvo?.dataset?.aba || "habilidades" }); },
   async acaoImportarMagias() { const { importarMagias } = await import("./importar-magias.mjs"); return importarMagias(this.actor); },
   async acaoExcluirTrocaBonus(ev, alvo) {
     if (!(await confirmar("Desfazer troca", "<p>Desfazer esta troca de bônus? Cada atributo volta a dar o próprio bônus.</p>"))) return;

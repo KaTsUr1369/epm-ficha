@@ -168,7 +168,6 @@
       <select data-tipo-item aria-label="Tipo">{{#each tiposItem}}<option value="{{this.id}}" {{#if selected}}selected{{/if}}>{{this.label}}</option>{{/each}}</select>
       <button type="button" class="epm-botao" data-action="abrirCatalogo" title="Catálogo do EPM (Umbra'Draxil, Briavoterna e Genesis): dar itens ou importar para a aba Itens"><i class="fa-solid fa-book-open"></i> Catálogo de itens</button>
       <button type="button" class="epm-botao" data-action="abrirGrimorio" title="Grimório de Magias do EPM: dar magias ou importar para a aba Itens"><i class="fa-solid fa-book-skull"></i> Grimório</button>
-      <button type="button" class="epm-botao" data-action="abrirSiteGrimorio" title="Grimório do Multiverso (o site) dentro do Foundry: arraste para qualquer ficha"><i class="fa-solid fa-globe"></i> Site do Grimório</button>
     </div>
     <section class="epm-painel">
       <header class="epm-painel-titulo"><h3>Moedas</h3></header>
@@ -199,7 +198,7 @@
     {{#if (epmEq aba "habilidades")}}
     <details class="epm-escudo-hui" {{#if huiPendencias}}open{{/if}}><summary><i class="fa-solid fa-sun" aria-hidden="true"></i> Habilidade Única Inicial{{#if huiPendencias}} · <strong>{{huiPendencias}} esperando o Mestre</strong>{{/if}}</summary>
       <ul class="epm-escudo-lista-hui">{{#each huis}}<li><img src="{{this.img}}" alt="" /> <strong>{{this.nome}}</strong> <span class="epm-tag">{{#if ativa}}{{this.selo}} · {{this.usos}} usos{{else}}{{this.estadoLabel}}{{/if}}</span>
-        {{#if respondida}}<button type="button" class="epm-botao" data-action="huiEscudo" data-op="prompt" data-ator="{{this.uuid}}">Copiar prompt</button><button type="button" class="epm-botao" data-action="huiEscudo" data-op="colar" data-ator="{{this.uuid}}">Colar resposta</button><button type="button" class="epm-botao" data-action="huiEscudo" data-op="montar" data-ator="{{this.uuid}}">Montar no criador</button>{{/if}}
+        {{#if respondida}}<button type="button" class="epm-botao" data-action="huiEscudo" data-op="gerar" data-ator="{{this.uuid}}">Gerar HUI</button><button type="button" class="epm-botao" data-action="huiEscudo" data-op="prompt" data-ator="{{this.uuid}}">Copiar prompt</button><button type="button" class="epm-botao" data-action="huiEscudo" data-op="colar" data-ator="{{this.uuid}}">Colar resposta</button><button type="button" class="epm-botao" data-action="huiEscudo" data-op="montar" data-ator="{{this.uuid}}">Montar no criador</button>{{/if}}
         {{#if ativa}}<button type="button" class="epm-icone-botao" data-action="huiEscudo" data-op="menos" data-ator="{{this.uuid}}" title="−1 uso"><i class="fa-solid fa-minus"></i></button><button type="button" class="epm-icone-botao" data-action="huiEscudo" data-op="mais" data-ator="{{this.uuid}}" title="+1 uso"><i class="fa-solid fa-plus"></i></button><button type="button" class="epm-link" data-action="huiEscudo" data-op="montar" data-ator="{{this.uuid}}">criador</button>{{/if}}
         {{#if nenhuma}}<button type="button" class="epm-link" data-action="huiEscudo" data-op="pendente" data-ator="{{this.uuid}}">voltar para pendente</button>{{else}}{{#unless ativa}}<button type="button" class="epm-link" data-action="huiEscudo" data-op="nenhuma" data-ator="{{this.uuid}}">sem HUI</button>{{/unless}}{{/if}}</li>{{/each}}</ul>
     </details>
@@ -351,6 +350,7 @@
         <header class="epm-painel-titulo"><h3>Ferramentas</h3></header>
         <div class="epm-060-botoes">
           <button type="button" class="epm-botao" data-action="mundo" data-op="npcCriatura" title="Escolha o tipo de ficha, a força da criatura, o nível, a natureza e se é inteligente"><i class="fa-solid fa-dragon"></i> Criar NPC rápido</button>
+          <button type="button" class="epm-botao" data-action="mundo" data-op="bestiario" title="Modelos prontos de NPC e monstro das três eras"><i class="fa-solid fa-book-skull"></i> Bestiário</button>
           <button type="button" class="epm-botao" data-action="mundo" data-op="npc" title="NPC humanoide por raça, arquétipo, posto e região"><i class="fa-solid fa-user-plus"></i> Ficha rápida de NPC (por raça)</button>
           <button type="button" class="epm-botao" data-action="mundo" data-op="chefe" {{#unless mundo.chefe}}disabled title="Selecione o token do chefe"{{/unless}}><i class="fa-solid fa-crown"></i> Chefe com fases{{#if mundo.chefe}}: {{mundo.chefe.nome}}{{#if mundo.chefe.ativo}} (fase {{mundo.chefe.fase}}){{/if}}{{/if}}</button>
           <button type="button" class="epm-botao" data-action="mundo" data-op="discord"><i class="fa-brands fa-discord"></i> Avisos no Discord{{#if mundo.discord.ligado}} (ligado){{/if}}</button>

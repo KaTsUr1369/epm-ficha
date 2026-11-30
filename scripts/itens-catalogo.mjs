@@ -39,7 +39,7 @@ export const CATEGORIAS_CATALOGO = [
 ];
 
 /** Os 10 elementos oficiais das Poções de Proteção e de Resistência. */
-export const ELEMENTOS = ["Ácido", "Fogo", "Frio", "Força", "Necrótico", "Psíquico", "Radiante", "Relâmpago", "Sonoro", "Venenoso"];
+export const ELEMENTOS = ["Ácido", "Fogo", "Gelo", "Força", "Necrótico", "Psíquico", "Radiante", "Raio", "Sonoro", "Venenoso"];
 
 /* -------------------------------------------- */
 /*  Propriedades de proteção (armaduras e escudos) */
@@ -62,7 +62,7 @@ export const PROPRIEDADES_PROTECAO = {
   "Espinhosa": { tipo: "Condicional", efeito: "Quem acerta você corpo a corpo sofre 1d4 Perfurante." },
   "Ornamentada": { tipo: "Condicional", efeito: "+2 em testes sociais com quem reconhece os símbolos." },
   "Resistente ao Fogo": { tipo: "Positiva", efeito: "RD 5 contra Fogo." },
-  "Resistente ao Frio": { tipo: "Positiva", efeito: "RD 5 contra Frio." },
+  "Resistente ao Gelo": { tipo: "Positiva", efeito: "RD 5 contra Gelo." },
   "Consagrada": { tipo: "Condicional", efeito: "RD 5 contra Necrótico; vantagem contra efeitos profanos (o Mestre define quais)." },
   "Rúnica": { tipo: "Especial", efeito: "Uma runa com efeito próprio, escrito no item." },
   "Encantada": { tipo: "Especial", efeito: "Tem 1 Encantamento (sistema de Melhorias)." },
@@ -76,7 +76,7 @@ export const PROPRIEDADES_PROTECAO = {
   "Antiperfurante": { tipo: "Positiva", efeito: "RD 3 contra Perfurante." },
   "Anticontusão": { tipo: "Positiva", efeito: "RD 3 contra Contundente." },
   "Impermeável": { tipo: "Positiva", efeito: "Imune a Molhado." },
-  "Isolante": { tipo: "Positiva", efeito: "RD 5 contra Relâmpago." },
+  "Isolante": { tipo: "Positiva", efeito: "RD 5 contra Raio." },
   "Antichamas": { tipo: "Positiva", efeito: "RD 5 contra Fogo; Em Chamas apaga no fim do seu turno." },
   "Anticorrosiva": { tipo: "Positiva", efeito: "RD 5 contra Ácido." },
   "Antitóxica": { tipo: "Positiva", efeito: "RD 5 contra Venenoso; vantagem contra venenos inalados." },
@@ -102,7 +102,7 @@ export const PROPRIEDADES_PROTECAO = {
   "Autônoma": { tipo: "Positiva", efeito: "Uma vez por rodada, +2 na CA contra um ataque, sem gastar Reação." },
   "Sincronizada": { tipo: "Positiva", efeito: "+1,5 m de deslocamento; ativa o bônus de itens que dizem \"sincroniza\"." },
   "Exoesquelética": { tipo: "Positiva", efeito: "+2 em testes de Força; carga dobrada." },
-  "Supercondutora": { tipo: "Positiva", efeito: "RD 5 contra Relâmpago; alimenta aparelhos sem bateria." },
+  "Supercondutora": { tipo: "Positiva", efeito: "RD 5 contra Raio; alimenta aparelhos sem bateria." },
   "Sobrecarga": { tipo: "Especial", efeito: "Ação Bônus: +3 na CA até o seu próximo turno, por 5 de Estamina." },
   "Instável": { tipo: "Negativa", efeito: "Quando sofre um crítico, role 1d6; com 1, a armadura desliga e perde as propriedades até o fim do seu próximo turno." },
   // Exclusivas de escudo
@@ -219,7 +219,7 @@ const ARMAS_NOVAS_BG = [
   ["Facão", B, "1d6", "19", "Corpo a corpo", "Cortante", ["Leve", "Dupla"], "luta", 6, 1],
   ["Baioneta", B, "1d6", "19", "Corpo a corpo", "Perfurante", ["Acuidade"], "luta", 10, 0.5, { desc: "Presa a um rifle, o rifle também ataca corpo a corpo com este dano." }],
   ["Motosserra", B, "2d8", "", "Corpo a corpo", "Cortante", ["Pesada", "Duas Mãos", "Exótica"], "luta", 200, 6, { desc: "Barulhenta: desvantagem em Furtividade." }],
-  ["Taser", B, "1d4", "", "Curto", "Relâmpago", ["Atordoante", "Curto Alcance", "Ocultável", "Exótica"], "pontaria", 80, 0.5, { desc: "Ao acertar: Fortitude DT 15 ou fica Atordoado até o fim do próximo turno dele. Bateria: 5 disparos." }],
+  ["Taser", B, "1d4", "", "Curto", "Raio", ["Atordoante", "Curto Alcance", "Ocultável", "Exótica"], "pontaria", 80, 0.5, { desc: "Ao acertar: Fortitude DT 15 ou fica Atordoado até o fim do próximo turno dele. Bateria: 5 disparos." }],
   ["Derringer", B, "2d4", "19", "Curto", "Balístico", ["Ocultável", "Curto Alcance", "Dupla"], "pontaria", 60, 0.4, { desc: "2 tiros antes de recarregar." }],
   ["Pistola Pesada", B, "2d8", "19", "Distância", "Balístico", ["Curto Alcance", "Perfurante", "Recarga Rápida", "Dupla"], "pontaria", 250, 1.3],
   ["Escopeta de Cano Serrado", B, "3d6", "19/x3", "Curto", "Balístico", ["Curto Alcance", "Espalhamento", "Ocultável"], "pontaria", 280, 2.5],
@@ -233,7 +233,7 @@ const ARMAS_NOVAS_BG = [
   ["Lançador de Granadas", B, "4d6", "", "Distância", "Explosivo", ["Explosiva", "Área", "Recarga Lenta", "Duas Mãos"], "pontaria", 2500, 6, { raridade: "rara", desc: "Explosão de 3 m de raio (Reflexos para metade)." }],
   ["Rifle Antimaterial", B, "5d10", "x4", "Longo", "Balístico", ["Longo Alcance", "Pesada", "Recarga Lenta", "Anti-Blindagem"], "pontaria", 6000, 14, { raridade: "epica", desc: "Usa Munição .50." }],
   // Genesis: de 2d6 a 10d10
-  ["Bastão de Choque", G, "2d6", "19", "Corpo a corpo", "Relâmpago", ["Atordoante", "Leve"], "luta", 800, 1, { raridade: "rara", desc: "Ao acertar (uma vez por rodada): Fortitude DT 18 ou Atordoado até o fim do próximo turno dele." }],
+  ["Bastão de Choque", G, "2d6", "19", "Corpo a corpo", "Raio", ["Atordoante", "Leve"], "luta", 800, 1, { raridade: "rara", desc: "Ao acertar (uma vez por rodada): Fortitude DT 18 ou Atordoado até o fim do próximo turno dele." }],
   ["Lâmina Monomolecular", G, "2d6", "18", "Corpo a corpo", "Cortante", ["Acuidade", "Leve", "Perfurante", "Dupla"], "luta", 1000, 0.8, { raridade: "rara", desc: "O fio de uma molécula ignora 5 de RD de armaduras." }],
   ["Chicote de Plasma", G, "2d8", "19", "Curto", "Energia cortante", ["Acuidade", "Plasma", "Exótica"], "luta", 2500, 1, { raridade: "rara", desc: "Alcance de 3 m." }],
   ["Manopla de Impacto", G, "2d10", "x3", "Corpo a corpo", "Contundente", ["Pesada"], "luta", 3500, 3, { raridade: "rara", desarmado: true, desc: "Conta como ataque desarmado. Ao acertar, empurra o alvo 3 m." }],
@@ -246,7 +246,7 @@ const ARMAS_NOVAS_BG = [
   ["Rifle de Pulso", G, "3d8", "19/x3", "Distância", "Energia balística", ["Semiautomática"], "pontaria", 3500, 4, { raridade: "rara" }],
   ["Arco de Energia", G, "2d10", "19/x3", "Longo", "Energia perfurante", ["Longo Alcance", "Silenciosa", "Duas Mãos"], "pontaria", 2200, 1.5, { raridade: "rara", desc: "Forma setas de energia: usa Células de Energia em vez de flechas." }],
   ["Escopeta de Plasma", G, "4d8", "x3", "Curto", "Energia explosiva", ["Espalhamento", "Curto Alcance", "Plasma"], "pontaria", 6000, 5, { raridade: "epica" }],
-  ["Rifle Criogênico", G, "3d8", "19", "Distância", "Frio", [], "pontaria", 5000, 5, { raridade: "epica", desc: "Ao acertar: Fortitude DT 17 ou fica Lento até o fim do próximo turno." }],
+  ["Rifle Criogênico", G, "3d8", "19", "Distância", "Gelo", [], "pontaria", 5000, 5, { raridade: "epica", desc: "Ao acertar: Fortitude DT 17 ou fica Lento até o fim do próximo turno." }],
   ["Canhão Sônico", G, "3d10", "", "Curto", "Sonoro", ["Área", "Duas Mãos"], "pontaria", 9000, 9, { raridade: "epica", desc: "Cone de 4,5 m (Reflexos para metade); quem falhar fica Surdo." }]
 ];
 
@@ -340,7 +340,7 @@ const ESCUDOS = [
   ["Escudo Redondo", "Leve", 2, "+2 na CA contra ataques corpo a corpo", [], [], 15, 3],
   ["Escudo com Cravos", "Leve", 2, "", [], ["Armada"], 20, 3.5],
   ["Escudo de Ferro", "Médio", 3, "RD 5", [rd("", 5)], [], 75, 5],
-  ["Escudo Rúnico", "Médio", 3, "Runa: RD 5 contra Fogo, Frio e Relâmpago", [rd("Fogo, Frio, Relâmpago", 5)], ["Rúnica"], 900, 5, "rara"],
+  ["Escudo Rúnico", "Médio", 3, "Runa: RD 5 contra Fogo, Gelo e Raio", [rd("Fogo, Gelo, Raio", 5)], ["Rúnica"], 900, 5, "rara"],
   ["Escudo Kite (Cavaleiro)", "Médio", 4, "Meia cobertura (+2 na CA) ao usar Bloqueio", [], ["Ornamentada"], 150, 6],
   ["Escudo Torre", "Pesado", 5, "RD 5", [rd("", 5), mod("deslocamento", -1.5)], ["Instalável", "Pesada"], 600, 12],
   ["Escudo Real", "Pesado", 5, "RD 5", [rd("", 5)], ["Protetor", "Ornamentada"], 1500, 10, "rara"],
@@ -352,7 +352,7 @@ const ESCUDOS_BG = [
   ["Escudo Policial", B, "Leve", 2, "RD 5 contra Contundente", [rd("Contundente", 5)], ["Transparente"], 80, 4],
   ["Escudo Antimotim", B, "Médio", 3, "", [], ["Barreira", "Transparente"], 250, 6],
   ["Escudo Balístico", B, "Médio", 4, "RD 5 contra Balístico", [rd("Balístico", 5)], [], 300, 8],
-  ["Escudo Elétrico", B, "Médio", 3, "Quem acerta você corpo a corpo sofre 1d6 de Relâmpago", [], ["Isolante"], 900, 6, "rara"],
+  ["Escudo Elétrico", B, "Médio", 3, "Quem acerta você corpo a corpo sofre 1d6 de Raio", [], ["Isolante"], 900, 6, "rara"],
   ["Escudo Tático", B, "Médio", 4, "RD 10 contra Balístico", [rd("Balístico", 10)], ["Tática"], 700, 7],
   ["Escudo Militar Pesado", B, "Pesado", 5, "RD 15 contra Balístico", [rd("Balístico", 15), mod("deslocamento", -1.5)], ["Pesada"], 1500, 12],
   ["Escudo de Assalto", B, "Pesado", 5, "RD 10 contra Balístico; +3 em Pontaria", [rd("Balístico", 10), mod("pericia.pontaria", 3)], ["Tática"], 3000, 11, "rara"],
@@ -427,9 +427,9 @@ function pontasUmbra() {
     ["de Fumaça", "de Fumaça", "Nuvem de 3 m no ponto atingido, com camuflagem total por 1 minuto.", 10, "comum"],
     ["Ácidas", "Ácidos", "+1d6 de dano de Ácido.", 12, "comum", "1d6[Ácido]"],
     ["Envenenadas", "Envenenados", "+1d6 Venenoso; Fortitude DT 13 ou o alvo fica Envenenado.", 12, "comum", "1d6[Venenoso]"],
-    ["Congelantes", "Congelantes", "+1d6 de Frio; Fortitude DT 13 ou o alvo fica Lento até o fim do próximo turno.", 15, "rara", "1d6[Frio]"],
-    ["de Relâmpago", "de Relâmpago", "+1d6 de dano de Relâmpago.", 15, "rara", "1d6[Relâmpago]"],
-    ["de Ferro Frio", "de Ferro Frio", "+1d6 de dano contra fadas e criaturas feitas de magia.", 20, "rara"],
+    ["Congelantes", "Congelantes", "+1d6 de Gelo; Fortitude DT 13 ou o alvo fica Lento até o fim do próximo turno.", 15, "rara", "1d6[Gelo]"],
+    ["de Raio", "de Raio", "+1d6 de dano de Raio.", 15, "rara", "1d6[Raio]"],
+    ["de Ferro Gelo", "de Ferro Gelo", "+1d6 de dano contra fadas e criaturas feitas de magia.", 20, "rara"],
     ["Sagradas", "Sagrados", "+1d6 Radiante; +2d6 contra mortos-vivos e demônios.", 25, "rara", "1d6[Radiante]"],
     ["Rúnicas", "Rúnicos", "Contam como ataque mágico; +1 no acerto.", 30, "rara"],
     ["Explosivas Alquímicas", "Explosivos Alquímicos", "2d6 de Fogo num raio de 1,5 m (Reflexos para metade).", 40, "rara", "2d6[Fogo]"],
@@ -476,7 +476,7 @@ const MUNICAO_BG = lista("municao", "consumable", "ammo", [
   ["Munição Rastreadora", G, 300, 0.6, "Caixa com 10, para armas de fogo de Briavoterna. Projéteis com guia: ignoram meia cobertura e camuflagem; +2 no acerto.", { pacote: 10, raridade: "rara" }],
   ["Célula Sobrecarregada", G, 400, 0.3, "5 disparos de armas laser e do Arco de Energia: +1d10 de dano por disparo.", { cargas: 5, raridade: "rara", formula: "1d10" }],
   ["Célula Iônica", G, 450, 0.3, "10 disparos de armas laser e do Arco de Energia: os disparos ganham Ionizante (+2d6 contra máquinas).", { cargas: 10, raridade: "rara" }],
-  ["Célula Criogênica", G, 500, 0.3, "10 disparos de armas laser e do Arco de Energia: o dano vira Frio; Fortitude DT 15 ou fica Lento.", { cargas: 10, raridade: "rara" }],
+  ["Célula Criogênica", G, 500, 0.3, "10 disparos de armas laser e do Arco de Energia: o dano vira Gelo; Fortitude DT 15 ou fica Lento.", { cargas: 10, raridade: "rara" }],
   ["Célula de Pulso EMP", G, 600, 0.3, "3 disparos de armas laser e do Arco de Energia: sem dano; efeito da Granada EMP só no alvo.", { cargas: 3, raridade: "rara" }],
   ["Núcleo de Plasma Instável", G, 900, 0.5, "10 disparos de armas de plasma: +2d8 de dano; com 1 natural no ataque, explode na arma (3d6 em você).", { cargas: 10, raridade: "epica", formula: "2d8" }],
   ["Cartucho de Nanoenxame", G, 1200, 0.3, "5 disparos de armas balísticas e de energia: ao acertar, 1d6 de Ácido por rodada durante 3 rodadas (Fortitude DT 18 no fim do turno encerra).", { cargas: 5, raridade: "epica" }],
@@ -496,8 +496,8 @@ function balasEspeciais() {
     ["Balas de Ponta Oca", "+1d6 de dano; a RD do alvo conta em dobro.", 30, "comum", "1d6"],
     ["Balas Perfurantes", "Ignoram 5 de RD; ganham Anti-Blindagem.", 60, "rara"],
     ["Balas Incendiárias", "+1d6 de Fogo; o alvo pode ficar Queimado.", 50, "rara", "1d6[Fogo]"],
-    ["Balas Congelantes", "+1d6 de Frio; Fortitude DT 13 ou o alvo fica Lento.", 60, "rara", "1d6[Frio]"],
-    ["Balas de Choque", "+1d6 de Relâmpago; Fortitude DT 12 ou o alvo fica Atordoado até o fim do próximo turno.", 70, "rara", "1d6[Relâmpago]"],
+    ["Balas Congelantes", "+1d6 de Gelo; Fortitude DT 13 ou o alvo fica Lento.", 60, "rara", "1d6[Gelo]"],
+    ["Balas de Choque", "+1d6 de Raio; Fortitude DT 12 ou o alvo fica Atordoado até o fim do próximo turno.", 70, "rara", "1d6[Raio]"],
     ["Balas Bentas", "+1d6 Radiante contra mortos-vivos e demônios.", 60, "rara"],
     ["Balas de Prata", "Ignoram a resistência de mortos-vivos, licantropos e demônios.", 80, "rara"]
   ];
@@ -767,7 +767,7 @@ const MINERIOS = lista("minerios", "loot", "material", [
 /** Materiais especiais: a coluna "Material Especial" das Modificações (Notion) usa estes efeitos. */
 const ESPECIAIS = lista("especiais", "loot", "material", [
   ["Prata Lunar", U, 300, 1, "Material Especial: a arma ignora a resistência e a meia imunidade de mortos-vivos, licantropos e demônios.", { raridade: "rara" }],
-  ["Ferro Frio", U, 150, 1, "Material Especial: +1d6 de dano contra fadas e criaturas feitas de magia.", { raridade: "rara" }],
+  ["Ferro Gelo", U, 150, 1, "Material Especial: +1d6 de dano contra fadas e criaturas feitas de magia.", { raridade: "rara" }],
   ["Ferro Negro", U, 200, 1, "Forjado em Umbra'Draxil. Material Especial: +1d4 Necrótico e a arma ganha Corrosiva.", { raridade: "rara" }],
   ["Mitral", U, 500, 1, "Material Especial: o item pesa metade. Armadura: −2 a menos de penalidade em Furtividade e não reduz o deslocamento. Arma: ganha Acuidade.", { raridade: "rara" }],
   ["Adamante", U, 1000, 1, "Material Especial: arma ganha Anti-Blindagem e ignora 5 de RD; armadura ganha RD 5 contra dano físico.", { raridade: "epica" }],
@@ -868,7 +868,7 @@ const CRIATURAS = lista("criaturas", "loot", "material", [
   ["Olho de Basilisco", U, 300, 0.2, "", { raridade: "rara" }],
   ["Escama de Dragão", U, 500, 0.5, "", { raridade: "epica" }],
   ["Essência Elemental de Fogo", U, 150, 0.1, "Usada em encantamentos de Fogo.", { raridade: "rara" }],
-  ["Essência Elemental de Água", U, 150, 0.1, "Usada em encantamentos de Água e Frio.", { raridade: "rara" }],
+  ["Essência Elemental de Água", U, 150, 0.1, "Usada em encantamentos de Água e Gelo.", { raridade: "rara" }],
   ["Essência Elemental de Ar", U, 150, 0.1, "Usada em encantamentos de Ar e Sonoro.", { raridade: "rara" }],
   ["Essência Elemental de Terra", U, 150, 0.1, "Usada em encantamentos de Terra e Força.", { raridade: "rara" }],
   ["Núcleo de Criatura (Fraco)", U, 20, 0.1, "Restos do Núcleo de uma criatura fraca: componente de encantamento."],
@@ -914,7 +914,7 @@ const ARREMESSO_BG = lista("arremesso", "consumable", "trinket", [
   ["Carga Explosiva (C4)", B, 300, 1, "Detonada à distância: 6d6 Explosivo em 6 m (Reflexos para metade). Destrói portas e paredes simples.", { formula: "6d6[Explosivo]", raridade: "rara" }],
   ["Granada de Plasma", G, 700, 0.5, "6d8 de Energia explosiva em 3 m (Reflexos para metade).", { formula: "6d8[Energia explosiva]", raridade: "rara" }],
   ["Granada Gravitacional", G, 600, 0.5, "Em 4,5 m: Fortitude DT 18 ou fica Caído e Lento até o fim do próximo turno.", { raridade: "rara" }],
-  ["Mina de Pulso", G, 500, 1, "Armada no chão: quem passar sofre 4d10 de Relâmpago (Reflexos DT 18 para metade).", { formula: "4d10[Relâmpago]", raridade: "rara" }]
+  ["Mina de Pulso", G, 500, 1, "Armada no chão: quem passar sofre 4d10 de Raio (Reflexos DT 18 para metade).", { formula: "4d10[Raio]", raridade: "rara" }]
 ]);
 
 const VENENOS_BG = lista("venenos", "consumable", "poison", [
@@ -1028,10 +1028,93 @@ const RECURSOS_BG = lista("recursos", "loot", "resource", [
 /*  Catálogo montado                            */
 /* -------------------------------------------- */
 
+/* -------------------------------------------- */
+/*  Itens novos de Briavoterna e Genesis (0.9.3) */
+/* -------------------------------------------- */
+
+const NOVOS_093 = [
+  ...lista("vestimentas", "equipment", "clothing", [
+    ["Uniforme Militar", B, 15, 2, "Camuflado: +2 em Furtividade em mata ou cidade, conforme o padrão."],
+    ["Jaqueta de Couro", B, 20, 1.5, "Vantagem em testes para resistir ao frio moderado."],
+    ["Roupa de Mergulho", B, 80, 3, "Nada sem penalidade e aguenta água gelada por 1 hora."],
+    ["Traje Hazmat", B, 150, 4, "Usando: imune a gases, ácidos fracos e radiação leve; −2 em Acrobacia.", { raridade: "rara" }],
+    ["Traje Termorregulador", G, 300, 1, "Ignora calor e frio extremos (não o dano de Fogo ou Gelo).", { raridade: "rara" }],
+    ["Traje Camaleão", G, 600, 1, "Muda de cor e de corte quando quiser: disfarça a roupa como Ação Livre.", { raridade: "rara" }],
+    ["Macacão de Gravidade Zero", G, 400, 1.5, "Sem penalidade para se mover e lutar sem gravidade.", { raridade: "rara" }]
+  ]),
+  ...lista("medicina", "consumable", "trinket", [
+    ["Desfibrilador Portátil", B, 400, 2, "3 cargas. Ação Padrão: quem caiu a 0 de Vida há até 1 minuto volta com 1 de Vida.", { cargas: 3, raridade: "rara" }],
+    ["Bolsa de Sangue", B, 40, 0.5, "10 minutos de transfusão: recupera 4d6 de Vida e remove Debilitado.", { efeitos: [cura("pv", "4d6")], removeCondicoes: ["debilitado"] }],
+    ["Calmante", B, 15, 0.05, "Recupera 1d6 de Sanidade e remove Abalado. Depois: −2 em Iniciativa por 1 hora.", { efeitos: [cura("ps", "1d6")], removeCondicoes: ["abalado"] }],
+    ["Spray Cicatrizante", G, 120, 0.2, "Ação Bônus: recupera 2d8 + 4 de Vida e para o sangramento.", { efeitos: [cura("pv", "2d8 + 4")], removeCondicoes: ["sangrando"] }],
+    ["Pílula Antirradiação", G, 80, 0.01, "Por 24 horas, a radiação não causa dano."],
+    ["Injeção Desintoxicante", G, 250, 0.1, "Remove Envenenado, Enfermo e Alucinado.", { removeCondicoes: ["envenenado", "enfermo", "alucinado"], raridade: "rara" }],
+    ["Cápsula de Estase", G, 3000, 40, "Quem está Morrendo e entra na cápsula fica estável e não piora por até 1 semana.", { raridade: "epica" }]
+  ]),
+  ...lista("comida", "consumable", "food", [
+    ["Lanche Rápido", B, 0.5, 0.3, ""],
+    ["Refrigerante", B, 0.2, 0.4, ""],
+    ["Barra de Chocolate", B, 0.3, 0.1, "Ação Bônus: recupera 1 de Estamina.", { efeitos: [cura("pe", "1")] }],
+    ["Uísque (garrafa)", B, 15, 1, "Destilado. Fortitude DT 14 por dose; se falhar, fica Bêbado."],
+    ["Jantar de Restaurante", B, 20, 0, `Refeição farta. Num descanso, recupera +1d6 de Sanidade. ${CALMA}`, { efeitos: [cura("ps", "1d6")] }],
+    ["Refeição Sintetizada", G, 1, 0.3, "Prato quente pronto em 1 minuto, com o sabor que quiser."],
+    ["Gel Proteico", G, 3, 0.1, "Ação Bônus: recupera 1d6 de Estamina e alimenta por meio dia.", { efeitos: [cura("pe", "1d6")] }],
+    ["Banquete Hidropônico", G, 40, 0, `Refeição de luxo de Genesis. Num descanso, recupera +2d6 de Sanidade. ${CALMA}`, { efeitos: [cura("ps", "2d6")], raridade: "rara" }]
+  ]),
+  ...lista("arremesso", "consumable", "trinket", [
+    ["Granada de Fragmentação", B, 100, 0.4, "5d6 Perfurante em 4,5 m (Reflexo para metade).", { formula: "5d6[Perfurante]", raridade: "rara" }],
+    ["Gás Lacrimogêneo", B, 40, 0.4, "Nuvem de 4,5 m por 1 minuto: Fortitude DT 14 ou fica Cego e Abalado enquanto estiver dentro."],
+    ["Granada Criogênica", G, 650, 0.5, "5d8 de Gelo em 3 m (Reflexo para metade); quem falha fica Enregelado.", { formula: "5d8[Gelo]", raridade: "rara" }],
+    ["Granada Holográfica", G, 300, 0.3, "Projeta 4 cópias de você em 6 m por 1 minuto: ataques contra você têm desvantagem até alguém acertar uma cópia (cada acerto some com uma).", { raridade: "rara" }],
+    ["Rede de Contenção", G, 400, 1, "Arremesso a até 9 m: o alvo faz Reflexo DT 17 ou fica Enredado e não pode voar.", { raridade: "rara" }]
+  ]),
+  ...lista("venenos", "consumable", "poison", [
+    ["Clorofórmio", B, 30, 0.1, "Pano no rosto de quem está agarrado: Fortitude DT 13 no fim de cada turno ou fica Inconsciente por 1 minuto."],
+    ["Veneno de Rato", B, 2, 0.2, "Ingerido: 2d6 Venenoso e fica Enfermo por 1 dia (Fortitude DT 12 evita o Enfermo).", { formula: "2d6[Venenoso]" }],
+    ["Toxina Paralisante", G, 900, 0.01, "Injetada: Fortitude DT 18 ou fica Paralisado por 1 rodada e Lento por 1 minuto.", { raridade: "rara" }],
+    ["Vírus Neural", G, 2500, 0, "Pelo implante ou pela pele: Vontade DT 19 ou fica Alucinado por 1 hora.", { raridade: "epica" }]
+  ]),
+  ...lista("aventura", "loot", "gear", [
+    ["Lançador de Arpéu", B, 120, 2, "Dispara um gancho com cabo de 30 m e puxa você até ele (Ação Padrão)."],
+    ["Kit de Escalada Moderno", B, 40, 4, "Cordas de nylon, mosquetões e grampos: vantagem em Atletismo para escalar."],
+    ["Paraquedas", B, 200, 7, "Cai de qualquer altura sem dano, desde que acima de 150 m."],
+    ["Cortador de Vidro", B, 10, 0.1, "Abre um buraco num vidro em 1 minuto, em silêncio."],
+    ["Fone Tradutor", B, 250, 0.05, "Traduz em tempo real os idiomas comuns de Briavoterna.", { raridade: "rara" }],
+    ["Botas Magnéticas", G, 450, 2, "Anda em paredes e tetos de metal.", { raridade: "rara" }],
+    ["Projetor Holográfico", G, 350, 0.3, "Projeta imagens e sons de até 3 m por 1 hora (não engana quem tocar).", { raridade: "rara" }],
+    ["Respirador Compacto", G, 200, 0.2, "1 hora de ar: respira na água, no vácuo e em gás tóxico."],
+    ["Tradutor Universal", G, 1200, 0.05, "Entende e fala qualquer idioma ouvido por 1 minuto.", { raridade: "epica" }],
+    ["Corda de Nanofibra (30 m)", G, 60, 0.3, "Romper: Atletismo DT 30."],
+    ["Mochila-Jato", G, 6000, 5, "Voo de 12 m por turno durante 1 minuto; recarrega em 1 hora.", { raridade: "epica" }]
+  ]),
+  ...lista("ferramentas", "tool", "", [
+    ["Kit Forense", B, 200, 2, "Vantagem em Investigação para analisar pistas e corpos.", { raridade: "rara" }],
+    ["Kit de Disfarce Moderno", B, 60, 1.5, "Maquiagem, perucas e próteses: vantagem em testes de disfarce."],
+    ["Kit de Arrombamento Eletrônico", B, 250, 1, "Abre fechaduras eletrônicas simples (Tecnologia DT −5).", { raridade: "rara" }],
+    ["Ferramenta Multiuso Inteligente", G, 600, 0.3, "Vale por qualquer ferramenta comum de Briavoterna.", { raridade: "rara" }],
+    ["Decodificador Quântico", G, 4000, 0.5, "Vantagem em Tecnologia para quebrar criptografia.", { raridade: "epica" }]
+  ]),
+  ...lista("recipientes", "container", "", [
+    ["Mala de Viagem", B, 10, 3, "", { capacidade: 25 }],
+    ["Maleta Blindada", B, 150, 4, "Fechadura de senha (Crime DT 20); RD 10.", { capacidade: 8 }],
+    ["Bolsa Térmica", B, 8, 1, "Conserva comida e remédios por 2 dias.", { capacidade: 6 }],
+    ["Contêiner de Estase", G, 1500, 3, "Nada dentro dele envelhece, estraga ou esfria.", { capacidade: 10, raridade: "rara" }]
+  ]),
+  ...lista("conjuracao", "equipment", "trinket", [
+    ["Amplificador de Mana", G, 2500, 0.3, "Foco: +1 na CD das magias de Genesis (mágicas ou tecnológicas).", { raridade: "rara" }],
+    ["Caderno de Runas Impressas", B, 80, 0.5, "Foco arcano de Briavoterna: serve de grimório e de foco."]
+  ]),
+  ...lista("gemas", "loot", "treasure", [
+    ["Barra de Ouro", B, 1000, 1, ""],
+    ["Diamante Lapidado", B, 2000, 0, ""],
+    ["Cristal de Memória", G, 800, 0, "Guarda horas de gravação; colecionadores pagam bem.", { raridade: "rara" }]
+  ])
+];
+
 export const ITENS_CATALOGO = [
   ...armas(), ...armaduras(), ...escudos(), ...VESTIMENTAS, ...MUNICAO, ...MUNICAO_BG, ...POCOES, ...MEDICINA, ...MEDICINA_BG, ...COMIDA, ...COMIDA_BG,
   ...ARREMESSO, ...ARREMESSO_BG, ...VENENOS, ...VENENOS_BG, ...AVENTURA, ...AVENTURA_BG, ...FERRAMENTAS, ...FERRAMENTAS_BG, ...CONJURACAO, ...CONJURACAO_BG,
-  ...RECIPIENTES, ...RECIPIENTES_BG, ...MINERIOS, ...MINERIOS_BG, ...ESPECIAIS, ...ESPECIAIS_BG, ...GEMAS, ...GEMAS_BG, ...RECURSOS, ...RECURSOS_BG, ...ERVAS, ...CRIATURAS
+  ...RECIPIENTES, ...RECIPIENTES_BG, ...MINERIOS, ...MINERIOS_BG, ...ESPECIAIS, ...ESPECIAIS_BG, ...GEMAS, ...GEMAS_BG, ...RECURSOS, ...RECURSOS_BG, ...ERVAS, ...CRIATURAS, ...NOVOS_093
 ];
 
 export const itemCatalogoPorId = id => ITENS_CATALOGO.find(x => x.id === id) ?? null;

@@ -200,4 +200,11 @@ export function botaoNoDiretorio(app, html) {
   npc.title = "Criar uma ficha de NPC pronta: tipo, força, nível, natureza e se é inteligente";
   npc.addEventListener("click", async ev => { ev.preventDefault(); (await import("./criar-npc.mjs")).criarNpcRapido(); });
   alvo.append(npc);
+  const bes = document.createElement("button");
+  bes.type = "button";
+  bes.className = "epm-botao-grupo epm-botao-npc-rapido";
+  bes.innerHTML = '<i class="fa-solid fa-book-skull" aria-hidden="true"></i> Bestiário';
+  bes.title = "Modelos prontos de NPC e monstro das três eras";
+  bes.addEventListener("click", async ev => { ev.preventDefault(); (await import("./bestiario.mjs")).abrirBestiario(); });
+  alvo.append(bes);
 }

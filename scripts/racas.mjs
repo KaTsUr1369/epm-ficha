@@ -59,7 +59,7 @@ export const RACAS = [
     ],
     unicas: [
       { id: "pes", nome: "Pés Rápidos", texto: "+3 de deslocamento.", auto: { desl: 3 } },
-      { id: "pelos", nome: "Pelos Resistentes", texto: "Resistência a dano de Frio e de Fogo.", auto: { resistencias: ["Frio", "Fogo"] } },
+      { id: "pelos", nome: "Pelos Resistentes", texto: "Resistência a dano de Gelo e de Fogo.", auto: { resistencias: ["Gelo", "Fogo"] } },
       { id: "pele", nome: "Pele Rígida", texto: "Todo ataque contra você causa −2 de dano.", auto: { rd: 2 } },
       { id: "forca", nome: "Força Anã", texto: "Vantagem em testes de resistência de Constituição.", auto: { vantagemPericias: ["fortitude"] } }
     ]
@@ -69,7 +69,7 @@ export const RACAS = [
     idade: { adulta: "20 anos", maxima: "1.500 anos" },
     recursos: { pv: 20, pm: 12, pe: 10 },
     aumento: { fixos: { constituicao: 2, nucleo: 1 }, escolhas: [{ valor: 1, grupos: ["fisicos", "mentais", "sociais"], exceto: ["constituicao", "nucleo"] }],
-      texto: "+2 em Constituição, +1 em Espírito (Núcleo) e +1 em um atributo Físico, Mental ou Social" },
+      texto: "+2 em Constituição, +1 em Núcleo e +1 em um atributo Físico, Mental ou Social" },
     habilidades: [
       { id: "escamas", nome: "Escamas", texto: "Resistência a dano Cortante e Perfurante.", auto: { resistencias: ["Cortante", "Perfurante"] } },
       { id: "bafo", nome: "Bafo de Dragão", texto: "Ação Padrão e 2 PM: 1d10 + Núcleo de dano, à escolha entre Ácido, Raio, Fogo, Gelo, Sombra, Radiante e Venenoso.",
@@ -91,7 +91,7 @@ export const RACAS = [
     id: "goblin", nome: "Goblin", tamanho: "pequeno", altura: "1,00 a 1,50 m", deslocamento: 9,
     idade: { adulta: "14 anos", maxima: "80 anos" },
     recursos: { pv: 6, pm: 12, pe: 24 },
-    aumento: { fixos: { destreza: 2, carisma: 1 }, escolhas: [{ valor: 1, grupos: ["mentais"] }], texto: "+2 em Destreza, +1 em Manipulação (Carisma) e +1 em um atributo Mental" },
+    aumento: { fixos: { destreza: 2, carisma: 1 }, escolhas: [{ valor: 1, grupos: ["mentais"] }], texto: "+2 em Destreza, +1 em Carisma e +1 em um atributo Mental" },
     habilidades: [
       { id: "esperto", nome: "Esperto", texto: "Gaste 2 PE para receber +5 num teste de perícia em que tenha proficiência.", auto: { poder: { acao: "livre", custo: { recurso: "pe", valor: 2 } } } },
       { id: "charlatao", nome: "Charlatão", texto: "Vantagem em testes de Lábia.", auto: { vantagemPericias: ["labia"] } }
@@ -109,13 +109,13 @@ export const RACAS = [
     idade: { adulta: "50 anos", maxima: "desconhecida" },
     recursos: { pv: 12, pm: 20, pe: 10 },
     aumento: { fixos: { nucleo: 2 }, escolhas: [{ valor: 1, grupos: ["fisicos"] }, { valor: 1, grupos: ["sociais", "mentais"] }],
-      texto: "+2 em Aura (Núcleo), +1 em um atributo Físico e +1 em um Social ou Mental" },
+      texto: "+2 em Núcleo, +1 em um atributo Físico e +1 em um Social ou Mental" },
     habilidades: [
       { id: "pele", nome: "Pele Demoníaca", texto: "Resistência a dano de Fogo.", auto: { resistencias: ["Fogo"] } },
       { id: "chamas", nome: "Pele em Chamas", texto: "+1d4 de dano de Fogo ao fazer um ataque corpo a corpo.", auto: { danoCorpo: "1d4[Fogo]" } }
     ],
     unicas: [
-      { id: "variante", nome: "Variante", texto: "Em vez do aumento da raça: +2 num atributo Social, +2 num Físico ou Místico e +1 em Aura (Núcleo). Também recebe +2 PH.",
+      { id: "variante", nome: "Variante", texto: "Em vez do aumento da raça: +2 num atributo Social, +2 num Físico ou Místico e +1 em Núcleo. Também recebe +2 PH.",
         auto: { ph: 2, trocaAumento: { fixos: { nucleo: 1 }, escolhas: [{ valor: 2, grupos: ["sociais"] }, { valor: 2, grupos: ["fisicos", "mistico"] }], texto: "+2 Social, +2 Físico ou Místico e +1 Núcleo" } } },
       { id: "sabedoria", nome: "Sabedoria Antiga", texto: "Uma vez por descanso, lembra um conhecimento escondido da sua raça.", auto: { poder: { acao: "livre", recarga: "descanso" } } },
       { id: "brasa", nome: "Brasa Infernal", texto: "Ação Padrão e 2 PM: ataque à distância de 1d10 + Núcleo de dano de Fogo.", auto: { poder: { acao: "padrao", custo: { recurso: "pm", valor: 2 }, dano: "1d10 + @atr.nucleo", tipoDano: "Fogo" } } },
@@ -127,7 +127,7 @@ export const RACAS = [
     id: "anjo", nome: "Anjo", tamanho: "medio", altura: "1,50 a 2,50 m", deslocamento: 9,
     idade: { adulta: "já nascem adultos", maxima: "não têm" },
     recursos: { pv: 12, pm: 20, pe: 10 },
-    aumento: { fixos: { nucleo: 2 }, escolhas: [{ valor: 1, grupos: ["fisicos"] }, { valor: 1, grupos: ["sociais"] }], texto: "+2 em Espírito (Núcleo), +1 em um Físico e +1 em um Social" },
+    aumento: { fixos: { nucleo: 2 }, escolhas: [{ valor: 1, grupos: ["fisicos"] }, { valor: 1, grupos: ["sociais"] }], texto: "+2 em Núcleo, +1 em um Físico e +1 em um Social" },
     habilidades: [
       { id: "dadiva", nome: "Dádiva dos Deuses", texto: "Duas vezes por dia, recebe +1 em algum atributo por 1 hora.", auto: { poder: { acao: "livre", usos: 2, recarga: "dia" } } },
       { id: "voo", nome: "Voo", texto: "Voa com o mesmo deslocamento comum.", auto: { voo: "igual" } }
@@ -143,7 +143,7 @@ export const RACAS = [
     id: "automato", nome: "Autômato", tamanho: "medio", altura: "1,50 a 2,50 m", deslocamento: 9,
     idade: { adulta: "não têm idade (são robôs)", maxima: "—" },
     recursos: { pv: 14, pm: 14, pe: 14 },
-    aumento: { fixos: { inteligencia: 2, constituicao: 1 }, escolhas: [{ valor: 1, grupos: ["fisicos"], exceto: ["constituicao"] }], texto: "+2 em Intelecto (Inteligência), +1 em Constituição e +1 em um Físico (menos Constituição)" },
+    aumento: { fixos: { inteligencia: 2, constituicao: 1 }, escolhas: [{ valor: 1, grupos: ["fisicos"], exceto: ["constituicao"] }], texto: "+2 em Inteligência, +1 em Constituição e +1 em um Físico (menos Constituição)" },
     habilidades: [
       { id: "idioma", nome: "Idioma Alterado", texto: "Fala Humano como idioma principal; um Artífice que conheça suas configurações pode trocá-lo pelo dele." },
       { id: "coracao", nome: "Coração de Robô", texto: "Não pode ser enfeitiçado, amedrontado, irritado ou surpreso. Imunidade a dano Psíquico.",

@@ -236,7 +236,7 @@ export function ataqueDeArma(item, modoId = "") {
       base.melhorias.notas.push(`Munição ${mun.name}: ${resumoMelhorias(mm)}.`, ...r.notas);
     }
   } catch (err) { console.warn("EPM | melhorias da munição", err); }
-  // Atirador Arcano: a Arma Mágica usa Arcanismo (Arcanismo + Núcleo) no lugar de Pontaria (Disparo Fortificado)
+  // Atirador Arcano: a Arma Mágica usa Arcanismo (que já soma o Núcleo) no lugar de Pontaria (Disparo Fortificado)
   if (f.armaMagica) {
     const aa = atiradorDaFicha(item.parent?.flags?.[FLAG] ?? {});
     const cat = CATEGORIAS_ARMA_MAGICA[f.armaMagicaCategoria] ? f.armaMagicaCategoria : "pequena";

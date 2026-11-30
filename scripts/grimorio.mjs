@@ -9,7 +9,7 @@ import { FLAG, TIPOS_DANO } from "./config.mjs";
 import { formaPadrao } from "./data.mjs";
 
 /** Endereço do site do Grimório (página publicada com as mesmas magias). */
-export const GRIMORIO_URL = "https://katsur1369.github.io/grimorio-do-multiverso/";
+export const GRIMORIO_URL = "https://claude.ai/artifact/A6QayZpDEmQ6YTkTqag5rR";
 
 /** Seções do grimório na ordem do documento. */
 export const SECOES_GRIMORIO = [
@@ -85,8 +85,8 @@ export const EXECUCOES = { acao: "1 Ação", bonus: "Ação Bônus", acaoBonus: 
 
 const PERICIA_RES = [["reflexo", "reflexos"], ["fortitude", "fortitude"], ["vontade", "vontade"]];
 
-/** Tipo de dano (rótulo da ficha) citado num trecho: "Gelo" → "Frio", "Raio" → "Relâmpago", "Luz" → "Radiante". */
-/** "raio de 6 m" é área, não o tipo Raio (Relâmpago). */
+/** Tipo de dano (rótulo da ficha) citado num trecho: "Frio" → "Gelo", "Relâmpago" → "Raio", "Luz" → "Radiante". */
+/** "raio de 6 m" é área, não o tipo Raio. */
 const semRaioDeArea = t => t.replace(/ raio de \d+/g, " ").replace(/ (?:num|em um|no) raio /g, " ");
 export function tipoDanoNoTexto(trecho) {
   const t = semRaioDeArea(` ${norm(trecho).replace(/[^a-z0-9]+/g, " ")} `);
@@ -177,19 +177,3 @@ export function dadosMagiaGrimorio(m, { id = () => foundry.utils.randomID() } = 
   };
 }
 
-/**
- * Registro no formato do botão "Copiar registro" (o mesmo do Códex do Vazio, que a ficha já sabe ler):
- *   Nome / Nível N · Escola / Custo: X PM · Ação / Alcance: … · Duração: … / texto / Efeito: …
- */
-export function registroGrimorio(m) {
-  const c = m.campos ?? {};
-  const efeito = [...(m.mecanica ?? []), ...(m.ascensoes ?? []).map(a => `Ascensão — ${a.quando}: ${a.texto}`)].join("\n");
-  const outros = Object.entries(c).filter(([k]) => !["Execução", "Custo PM", "Alcance", "Duração"].includes(k)).map(([k, v]) => `${k}: ${v}`);
-  return [
-    m.nome, `Nível ${m.circulo} · ${m.escola}`,
-    `Custo: ${Number(c["Custo PM"]) || 0} PM · ${c["Execução"] ?? "1 Ação"}`,
-    `Alcance: ${c["Alcance"] ?? "—"} · Duração: ${c["Duração"] ?? "—"}`,
-    [...outros, "", String(m.texto ?? "").replace(/\*\*/g, "")].join("\n").trim(),
-    efeito ? `Efeito: ${efeito}` : ""
-  ].filter(x => x !== "").join("\n");
-}

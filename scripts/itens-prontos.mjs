@@ -61,8 +61,8 @@ export const ITENS_PRONTOS = [
               "Ao causar dano com uma magia, recupera Vida igual a um quarto do dano causado, até 50 PV. Ao usar, a ficha pergunta o dano e cura sozinha.") }),
             hyC2: forma(3, "Cabeça 2: Veneno Primordial", { acao: "livre", uso: "turno", duracao: "3 turnos", bonus: { opcoes: [{ tipo: "danoTurno", valor: "30", tipoDano: "Venenoso", turnos: 3 }] }, efeito: p(
               "Uma magia que cause dano aplica veneno primordial no alvo marcado: 30 de dano Venenoso no início de cada turno dele, durante 3 turnos (automático). Não se acumula.") }),
-            hyC3: forma(4, "Cabeça 3: Tempestade", { acao: "padrao", alcance: "18 m", area: "6 m de raio", dano: "12d12", tipoDano: "Relâmpago", efeito: p(
-              "Libera uma descarga em até 18 metros: 12d12 de dano de Relâmpago numa área de 6 metros de raio.") }),
+            hyC3: forma(4, "Cabeça 3: Tempestade", { acao: "padrao", alcance: "18 m", area: "6 m de raio", dano: "12d12", tipoDano: "Raio", efeito: p(
+              "Libera uma descarga em até 18 metros: 12d12 de dano de Raio numa área de 6 metros de raio.") }),
             hyC4: forma(5, "Cabeça 4: Corrosão", { acao: "livre", duracao: "2 turnos", bonus: { opcoes: [{ tipo: "ca", valor: 5, debuff: true, noAlvo: true, turnos: 2 }] }, efeito: p(
               "Uma magia ignora resistências comuns a dano Ácido. Os alvos marcados sofrem −5 na CA por 2 turnos (automático). Não reduz a CA abaixo de 0 nem afeta imunidades absolutas.") }),
             hyC5: forma(6, "Cabeça 5: Guardiã", { acao: "bonus", duracao: "até o início do seu próximo turno", bonus: { opcoes: [{ tipo: "barreira", valor: "150" }] }, efeito: p(

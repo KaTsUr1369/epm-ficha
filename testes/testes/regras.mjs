@@ -203,7 +203,7 @@ ok(REVELACOES.find(r => r.id === "historia")?.padrao === 5 || REVELACOES.find(r 
   ok(TIPOS_DANO.filter(t => !t.extra).length === 26, "26 tipos de dano nas 4 naturezas (com Espiritual, Temporal e Corrupção)");
   ok(TIPOS_DANO.filter(t => t.extra).length === 1, "só Queda fica como não oficial");
   ok(tipoCobre("Físico não mágico", "Cortante") && !tipoCobre("Físico não mágico", "Cortante (Mágico)"), "'físico não mágico' = Físicos (Natural)");
-  ok(tipoCobre("Relâmpago", "Raio") && tipoCobre("Obscuro", "Sombra") && tipoCobre("Venoso", "Veneno") && tipoCobre("Contusão", "Contundente"), "nomes antigos das raças");
+  ok(tipoCobre("Raio", "Raio") && tipoCobre("Obscuro", "Sombra") && tipoCobre("Venoso", "Veneno") && tipoCobre("Contusão", "Contundente"), "nomes antigos das raças");
   ok(tipoCobre("Corte", "Cortante") && tipoCobre("Elementais", "Gelo") && tipoCobre("Trevas", "Sombra"), "nomes antigos e grupos valem");
   ok(!tipoCobre("Fogo", "Fogo (Verdadeiro)") && tipoCobre("Fogo (Límbico)", "Fogo (Verdadeiro)"), "nível: resistência Natural não segura Verdadeiro; Límbico segura");
   const f = calcularFicha({ dados: normalizarDados({ resistencias: ["Fogo"], rd: { a: { tipo: "Todos os danos (Mágico)", valor: 2 } }, vulnerabilidades: ["Raio"] }) });
@@ -219,7 +219,7 @@ ok(REVELACOES.find(r => r.id === "historia")?.padrao === 5 || REVELACOES.find(r 
   ok(danoRecebido(calcularFicha({ dados: normalizarDados({ resistencias: ["Fogo (Verdadeiro)"] }) }), 20, "Fogo (Límbico)").final === 20, "escada: nível acima passa");
   ok(danoRecebido(g, 10, "Gelo (Arcaico)").final === 30, "vulnerabilidade ×3");
   ok(danoRecebido(g, 20, "Corrupção (Arcaico)").final === 10, "Corrupção: resistência sempre metade");
-  ok(rotuloTipoDano("Gelo x3") === "Frio ×3", "rótulo com ×3 (Gelo vira Frio)");
+  ok(rotuloTipoDano("Gelo x3") === "Gelo ×3", "rótulo com ×3 (Gelo vira Gelo)");
   ok(tipoCobre("Corrupção", "Corrupção (Arcaico)") && tipoCobre("Corrupção", "Corrupção"), "Corrupção não tem níveis");
   const { SUGESTOES } = await import("/home/claude/epm-ficha/scripts/config.mjs");
   ok(SUGESTOES.dano.length === 30 && SUGESTOES.danoExtra.length === 1, "sugestões: 26 tipos + 4 naturezas; Queda à parte");
@@ -228,12 +228,12 @@ ok(REVELACOES.find(r => r.id === "historia")?.padrao === 5 || REVELACOES.find(r 
     const l = D.lerTipoDano("dano natural (Verdadeiro)");
     ok(l.grupos.has("naturais") && l.nivelLabel === "Verdadeiro", "natureza inteira com nível");
     const r = D.calcularFicha({ dados: D.normalizarDados({ resistencias: ["Dano natural"] }) });
-    ok(D.danoRecebido(r, 20, "Relâmpago").final === 10 && D.danoRecebido(r, 20, "Cortante").final === 20, "resistência a dano natural vale para Relâmpago e não para Cortante");
-    ok(D.danoRecebido(r, 20, "Elétrico").final === 10, "nome antigo Elétrico = Relâmpago");
+    ok(D.danoRecebido(r, 20, "Raio").final === 10 && D.danoRecebido(r, 20, "Cortante").final === 20, "resistência a dano natural vale para Raio e não para Cortante");
+    ok(D.danoRecebido(r, 20, "Elétrico").final === 10, "nome antigo Elétrico = Raio");
     const M = await import("/home/claude/epm-ficha/scripts/migracoes-mundo.mjs");
     const { TIPOS_DANO_ANTIGOS } = await import("/home/claude/epm-ficha/scripts/config.mjs");
     const u = M.trocasTiposDano({ tipoDano: "Gélido", resistencias: ["Trovejante"] }, TIPOS_DANO_ANTIGOS);
-    ok(u["flags.epm-ficha.tipoDano"] === "Frio" && u["flags.epm-ficha.resistencias"][0] === "Sonoro", "migração renomeia tipos antigos");
+    ok(u["flags.epm-ficha.tipoDano"] === "Gelo" && u["flags.epm-ficha.resistencias"][0] === "Sonoro", "migração renomeia tipos antigos");
     // Teto de Bônus
     ok(D.tetoDeBonus(1) === 5 && D.tetoDeBonus(11) === 8 && D.tetoDeBonus(31) === 12 && D.tetoDeBonus(60) === 15, "faixas do teto");
     const dados = D.normalizarDados({ nivel: 3, arquetipo: "Combatente", bonusCena: { a: { ativo: true, nome: "Bênção do guerreiro", testes: 4 }, b: { ativo: true, nome: "Grito", testes: 3 }, c: { ativo: true, nome: "Poção", testes: 2, origemTipo: "item" } } });
@@ -248,14 +248,15 @@ ok(REVELACOES.find(r => r.id === "historia")?.padrao === 5 || REVELACOES.find(r 
     ok(A.ARQUETIPOS.combatente.estilos.duelista.acertoIsolado === 8 && A.ARQUETIPOS.combatente.estilos.dupla.acerto === 2 && A.ARQUETIPOS.combatente.estilos.atirador.margem === 4 && A.ARQUETIPOS.combatente.estilos.atirador.margemSempre === 1, "estilos reformulados: Duelista +8, Arma Dupla +2, Atirador +1 (ou +4)");
     const I = await import("/home/claude/epm-ficha/scripts/inimigos-nivel.mjs");
     const i1 = I.inimigoPorNivel(1, "chefe"), i12 = I.inimigoPorNivel(12, "monstro"), il = I.inimigoPorNivel(50, "lacaio");
-    ok(i1.ca === 20 && i1.pv === 227 && i1.dano === 26 && i1.ataques.length === 4 && i1.ataques.filter(a => a.lendaria).length === 2 && i1.area?.alvos === 3, "inimigo (0.9.0): Chefe nível 1 = CA 20, 227 PV, 26 de dano em 4 ataques (2 Lendárias) e área");
-    ok(i12.ca === 24 && i12.pv === 174 && i12.ataques.length === 2 && !i12.area, `inimigo: Monstro nível 12 direto da tabela, 2 ataques (${i12.ca}/${i12.pv})`);
-    ok(il.ca === 40 && il.pv === 277 && il.acerto === 36 && il.dano === 182 && il.ataques.length === 1, "lacaio usa CA/acerto do Monstro e a própria Vida e dano");
+    ok(i1.ca === 20 && i1.pv === I.TABELA_INIMIGOS[0][3][3] && i1.dano === I.TABELA_INIMIGOS[0][3][4] && i1.ataques.length === 4 && i1.ataques.filter(a => a.lendaria).length === 2 && i1.area?.alvos === 3, "inimigo: Chefe nível 1 = CA 20, Vida e dano da tabela em 4 ataques (2 Lendárias) e área");
+    ok(i12.ca === 24 && i12.pv === I.TABELA_INIMIGOS[11][1][3] && i12.ataques.length === 2 && !i12.area, `inimigo: Monstro nível 12 direto da tabela, 2 ataques (${i12.ca}/${i12.pv})`);
+    ok(il.ca === 40 && il.pv === I.TABELA_INIMIGOS[49][4][0] && il.acerto === 36 && il.dano === I.TABELA_INIMIGOS[49][4][1] && il.ataques.length === 1, "lacaio usa CA/acerto do Monstro e a própria Vida e dano");
     ok(I.formulaD8(25) === "2d8 + 16" && I.dividirDano(50, 2).join() === "25,25" && I.dividirDano(31, 3).join() === "11,10,10", "dano em d8 (25 → 2d8 + 16) e divisão por ataques");
     const r6 = I.inimigoPorNivel(6, "monstro", { raridade: "epico" }), p40 = I.inimigoPorNivel(40, "forte", { poder: "equipado" }), p10 = I.inimigoPorNivel(10, "forte", { poder: "equipado" });
-    ok(r6.ca === 23 && r6.acerto === 16 && r6.cd === 22 && r6.pv === Math.round(99 * 1.6) && r6.dano === 80 && r6.custo === 2, "raridade Épica: +2 CA/acerto/CD, ×1,6 PV e dano, custo ×2");
-    ok(p40.pv === Math.round(1506 * 1.1) && p10.pv === Math.round(283 * 1.2) && p40.ca === 41, "poder Equipado: ×1,2 até o 30 e ×1,1 depois; não mexe na CA");
-    ok(I.inimigoPorNivel(2, "lacaio", { raridade: "raro" }).dano === 8.2 && I.inimigoPorNivel(60, "monstro").projecao && !I.inimigoPorNivel(50, "monstro").projecao && I.inimigoPorNivel(500, "monstro").nivel === 100, "lacaio com 1 casa; 51+ é projeção; nível vai até 100");
+    ok(r6.ca === 23 && r6.acerto === 16 && r6.cd === 22 && r6.pv === Math.round(I.TABELA_INIMIGOS[5][1][3] * 1.6) && r6.dano === Math.round(I.TABELA_INIMIGOS[5][1][4] * 1.6) && r6.custo === 2, "raridade Épica: +2 CA/acerto/CD, ×1,6 PV e dano, custo ×2");
+    ok(p40.pv === Math.round(I.TABELA_INIMIGOS[39][2][3] * 1.1) && p10.pv === Math.round(I.TABELA_INIMIGOS[9][2][3] * 1.2) && p40.ca === 41, "poder Equipado: ×1,2 até o 30 e ×1,1 depois; não mexe na CA");
+    ok(I.inimigoPorNivel(2, "lacaio", { raridade: "raro" }).dano === Math.round(I.TABELA_INIMIGOS[1][4][1] * 1.3 * 10) / 10 && I.inimigoPorNivel(60, "monstro").projecao && !I.inimigoPorNivel(50, "monstro").projecao && I.inimigoPorNivel(500, "monstro").nivel === 100, "lacaio com 1 casa; 51+ é projeção; nível vai até 100");
+    ok(I.TABELA_INIMIGOS[49][1][3] > 1109 && I.TABELA_INIMIGOS[9][1][3] >= 140 && I.TABELA_INIMIGOS[9][1][3] <= 150, "tabela recalibrada (0.9.3): sobe no fim (HUI e habilidades) e quase não muda no começo");
     const o = I.orcamentoEncontro([I.custoInimigo("chefe"), I.custoInimigo("lacaio", "raro")], 4);
     ok(o.custo === 4.38 && o.etiqueta === "Justo" && I.orcamentoEncontro([1, 1], 4).etiqueta === "Fácil" && I.orcamentoEncontro([4, 2], 4).etiqueta === "Difícil", "orçamento: 60% fácil, 120% justo, acima difícil");
     ok(I.custoDoNpc({ tipo: "chefe", raridade: "lendario" }) === 12 && I.custoDoNpc({ tipo: "comum" }) === 0.25 && I.custoDoNpc({ custo: 3, tipo: "chefe" }) === 3, "custo do NPC pelo tipo e raridade, ou o editado pelo Mestre");
@@ -475,7 +476,7 @@ ok(REVELACOES.find(r => r.id === "historia")?.padrao === 5 || REVELACOES.find(r 
   // 0.9.0: sistema de habilidades e Habilidade Única Inicial
   const S = await import("/home/claude/epm-ficha/scripts/habilidades-sistema.mjs");
   const { HABILIDADES_EXEMPLO: E } = await import("/home/claude/epm-ficha/scripts/habilidades-exemplos.mjs");
-  ok(E.length === 32 && E.every(h => S.contaHabilidade(h).ok), "os 31 exemplos + o Legado do Errante fecham o Orçamento");
+  ok(E.length === 47 && E.every(h => S.contaHabilidade(h).ok), "os 47 exemplos do site fecham o Orçamento");
   const legado = S.contaHabilidade(E.find(h => h.nome === "O Legado do Errante"), { arquetipos: ["combatente"] });
   ok(legado.ph === 34 && legado.horas === 20 && legado.dt === 20 && legado.raridade === "epica" && legado.bonusTeste === 2, "Legado do Errante: 34 PH, 26 h (20 com afinidade), DT 20");
   ok(S.contaHabilidade(E.find(h => h.nome === "O Legado do Errante")).horas === 26, "sem afinidade: 26 h");
@@ -504,6 +505,25 @@ ok(REVELACOES.find(r => r.id === "historia")?.padrao === 5 || REVELACOES.find(r 
   ok(S.registrarUsoHui({ estado: "ativa", estagio: 6, usos: 39 }).final && S.mudarEstagioHui({ estagio: 6, final: true }, 50) === null, "Estágio VI: 40 usos dão a Ressonância final, que fica");
   const pr = S.promptHui({ respostas: { q1: "A", q6: "liberdade" }, nome: "Kael", unicas: [{ nome: "Coração de Ferro", tema: "proteção" }] });
   ok(/Kael/.test(pr) && /A\) Resolveria diretamente/.test(pr) && /Coração de Ferro/.test(pr) && /TÉCNICA:/.test(pr), "prompt preenchido com respostas, personagem e Únicas do mundo");
+  { const L = "ABCDEF"; let ruins = 0;
+    for (const a of "ABCDE") for (const b of L) for (const c of L) for (const d of L) for (const e of L) {
+      const g = S.gerarHui({ q1: a, q2: b, q3: c, q4: d, q5: e, q6: "proteger quem amo" }, { arquetipo: "Conjurador" });
+      const erros = [...S.validarHui(g.tecnicas, 1).erros, ...g.tecnicas.flatMap(t => S.contaTecnica({ ...t, raridade: S.raridadeHui(t.peso, 1).custo }).erros)];
+      if (erros.length || g.tecnicas.length !== 4 || new Set(g.tecnicas.map(t => t.nome)).size !== 4) ruins++;
+    }
+    ok(ruins === 0, `HUI gerada: todas as 6480 combinações cabem no Orçamento (${ruins} falhas)`);
+    const g2 = S.gerarHui({ q1: "A", q2: "A", q3: "A", q4: "A", q5: "F", q6: "vencer" }, { existentes: [{ nome: "Vontade Inquebrável: Vencer", tecnicas: ["Golpe da Obstinação"] }] });
+    ok(g2.nome !== "Vontade Inquebrável: Vencer" && !g2.tecnicas.some(t => t.nome === "Golpe da Obstinação"), "HUI gerada não repete nomes do mundo");
+  }
+  { const { GRIMORIO } = await import("../../epm-ficha/scripts/grimorio-dados.mjs");
+    const foco = GRIMORIO.magias.filter(m => m.foco);
+    ok(foco.length === 16 && foco.every(m => m.campos["Custo PM"] === String({ 1: 6, 2: 10, 3: 14, 4: 18 }[m.circulo])), "16 magias de Foco viraram magias comuns com o PM do círculo");
+    ok(new Set(GRIMORIO.magias.map(m => m.id)).size === GRIMORIO.magias.length, "grimório sem ids repetidos");
+  }
+  { const BE = await import("../../epm-ficha/scripts/bestiario.mjs");
+    ok(BE.BESTIARIO.length >= 75 && new Set(BE.BESTIARIO.map(m => m.id)).size === BE.BESTIARIO.length, `Bestiário com ${BE.BESTIARIO.length} modelos sem repetir`);
+    ok(["umbra", "briavoterna", "genesis"].every(r => BE.BESTIARIO.filter(m => m.regiao === r).length >= 20), "Bestiário: 20+ modelos em cada era");
+  }
   const lida = S.lerRespostaHui("NOME: Eco da Liberdade\nTIPO: Ofensiva\nTEMA: liberdade\nDESCRIÇÃO: Ninguém prende.\nTÉCNICA: Corte Livre | Regular | Golpe | 10 PE | Ação Padrão | — | livre\nEFEITO: +2d8 de dano.\nTÉCNICA: Grito | Suprema | Explosão | 15 PE | Ação Padrão | — | 1x por combate\nEFEITO: 5d10 em área.");
   ok(lida.nome === "Eco da Liberdade" && lida.tecnicas.length === 2 && lida.tecnicas[1].peso === "suprema" && lida.tecnicas[1].modo === "explosao" && lida.tecnicas[0].custoProposto === 10, "Colar resposta: lê nome, técnicas, peso, modo e custo");
   ok(S.repetidasHui({ nome: "Coração de Ferro", tecnicas: [] }, [{ nome: "Coração de Ferro" }]).length === 1, "avisa nome igual ao de outra Única");

@@ -1034,7 +1034,7 @@ export const LISTA_BENCAOS = {
   },
   {
    "numero": 11,
-   "nome": "Coração Frio",
+   "nome": "Coração Gelo",
    "tipo": "maldicao",
    "origem": "divina",
    "raridade": "boa",

@@ -200,7 +200,7 @@ export function contexto060({ actor = null, dados = {}, ficha, edicao = false, e
       c.atirador = {
         nivel: a.nivel, variasArmas: a.variasArmas, isGM, outras: armas.slice(1).map(i => i.name).join(", "),
         arma: arma ? { nome: arma.name, img: arma.img, categoria: catArma?.label ?? "", municao: catArma?.municao ?? 0, sangue: !!arma.flags?.[FLAG]?.armaMagicaSangue, criada: !!arma.flags?.[FLAG]?.armaMagicaCriada } : null,
-        ataque: a.pontaria ? "Arcanismo + Núcleo + Pontaria" : "Arcanismo + Núcleo",
+        ataque: a.pontaria ? "Arcanismo + Pontaria" : "Arcanismo",
         posicao: a.nivel >= 48 ? "Posição Tática III (margem +3, +3 dados 1×/turno); 4 PE: multiplicador +2; Absoluta, 10 PE: margem +7, multiplicador +4, +5 dados" : a.nivel >= 39 ? "Posição Tática III: margem +3 e +3 dados (1×/turno); 4 PE: multiplicador +2" : a.nivel >= 12 ? "Posição Tática: margem +1; 4 PE: margem +2 e multiplicador +2" : a.nivel >= 6 ? "Posição Tática: margem +1" : "",
         starlight: starMax ? { max: starMax, usados: Math.min(starMax, int(dados.classeEpm?.starlightUsos)), restam: Math.max(0, starMax - int(dados.classeEpm?.starlightUsos)), aprimorado: a.nivel >= 42 } : null,
         circuitos: a.maxCircuitos ? { max: a.maxCircuitos, usados: a.circuitos.length, opcoes: Object.entries(CIRCUITOS).map(([id, x]) => ({ id, nome: x.nome, texto: x.texto, ativo: a.circuitos.includes(id) })) } : null,

@@ -8,7 +8,6 @@ import { int, formaPadrao, novoId } from "./data.mjs";
 import { escapar } from "./helpers.mjs";
 import * as S from "./habilidades-sistema.mjs";
 import { HABILIDADES_EXEMPLO } from "./habilidades-exemplos.mjs";
-import { automatizarForma } from "./habilidade-auto.mjs";
 
 const P = `flags.${FLAG}`;
 const fvtt = () => foundry.applications.api;
@@ -59,13 +58,6 @@ export function formaDaTecnica(t, i, { categoria = "habilidade", natureza = "fis
   if (freq) forma.uso = freq;
   if (modo === "disparo" || modo === "explosao") forma.dano = { formula: c.potencia ? S.RARIDADES_HAB[c.numeros].proprio.replace(/\s/g, "") : "", tipo: "" };
   if (modo === "explosao") forma.teste = { tipo: "resistencia", pericia: "reflexos", nd: "" };
-  // Automação pelo texto (0.9.2): alcance, área, duração, teste, dano e condições do efeito escrito.
-  // A ação e o custo da receita valem; a frequência do texto só entra se a receita não tiver uma.
-  if (t.efeito) {
-    const a = automatizarForma(forma, t.efeito, { modo }).forma;
-    Object.assign(forma, { alcance: a.alcance, area: a.area, duracao: a.duracao, teste: a.teste, dano: a.dano, condicoes: a.condicoes ?? [] });
-    if (!freq && a.uso) forma.uso = a.uso;
-  }
   const detalhes = [
     `${S.MODOS[modo].label} ${c.label}${c.numeros !== c.raridade ? ` (números ${S.RARIDADES_HAB[c.numeros].label})` : ""}`,
     c.efeitoBase,
@@ -494,7 +486,8 @@ export async function cartaoMestreHui(actor) {
   return ChatMessage.create({
     whisper: [...(game.users ?? [])].filter(x => x.isGM).map(x => x.id), speaker: ChatMessage.getSpeaker({ actor }),
     content: `<div class="epm-chat epm-chat-nota epm-hui-cartao" style="--epm-cor-cartao:#F0CF62"><p><strong>${escapar(actor.name)}</strong> respondeu o questionário da Habilidade Única Inicial.</p><ol>${linhas}</ol>
-      <div class="epm-hui-botoes epm-so-mestre"><button type="button" data-hui-acao="prompt" data-ator="${actor.uuid}"><i class="fa-solid fa-copy"></i> Copiar prompt</button>
+      <div class="epm-hui-botoes epm-so-mestre"><button type="button" data-hui-acao="gerar" data-ator="${actor.uuid}"><i class="fa-solid fa-dice-d20"></i> Gerar automaticamente</button>
+      <button type="button" data-hui-acao="prompt" data-ator="${actor.uuid}"><i class="fa-solid fa-copy"></i> Copiar prompt</button>
       <button type="button" data-hui-acao="colar" data-ator="${actor.uuid}"><i class="fa-solid fa-paste"></i> Colar resposta</button>
       <button type="button" data-hui-acao="montar" data-ator="${actor.uuid}"><i class="fa-solid fa-wand-magic-sparkles"></i> Montar no criador</button></div></div>`
   });
@@ -549,6 +542,16 @@ export async function colarRespostaHui(actor, texto = null) {
   }
   if (!lida?.tecnicas?.length) { ui.notifications.warn("Não consegui ler as técnicas do texto."); return null; }
   return montarHui(actor, { receita: { categoria: "unicaInicial", natureza: "fisica", ...lida, tecnicas: lida.tecnicas.map(x => ({ ...x, peso: x.peso || "regular", mods: {}, restricoes: {} })) } });
+}
+
+/** Gera a HUI pelas regras (6 respostas) e abre o criador já preenchido: o Mestre revisa, ajusta e conclui. */
+export function receitaGeradaDoAtor(actor) {
+  const d = actor.flags?.[FLAG] ?? {};
+  return S.gerarHui(d.unicaInicial?.respostas ?? {}, { arquetipo: [d.arquetipo, d.arquetipo2].filter(Boolean).join(" / "), existentes: unicasDoMundo() });
+}
+export async function gerarHuiDoAtor(actor) {
+  if (!S.respostasCompletas(actor.flags?.[FLAG]?.unicaInicial?.respostas ?? {})) return ui.notifications.warn("O questionário da HUI ainda não está completo.");
+  return montarHui(actor, { receita: receitaGeradaDoAtor(actor) });
 }
 
 /** Criador no modo Única Inicial; ao concluir, a habilidade entra na ficha e o estado vira "ativa". */
@@ -673,6 +676,7 @@ export function registrarHabilidadesSistema() {
       ev.preventDefault();
       const actor = await fromUuid(b.dataset.ator);
       if (!actor) return;
+      if (b.dataset.huiAcao === "gerar") return gerarHuiDoAtor(actor);
       if (b.dataset.huiAcao === "prompt") return copiar(promptDoAtor(actor), "Prompt da HUI");
       if (b.dataset.huiAcao === "colar") return colarRespostaHui(actor);
       if (b.dataset.huiAcao === "montar") return montarHui(actor);

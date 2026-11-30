@@ -14,11 +14,19 @@ https://github.com/KaTsUr1369/epm-ficha/releases/latest/download/module.json
 
 Ative o módulo no mundo. A ficha EPM vira a ficha padrão de personagens; para trocar uma ficha específica, use o botão de configuração da ficha (ícone de engrenagem no topo).
 
+## Novidades da 0.9.3
+
+- **Nomes e termos**: tipos de dano Gelo, Raio e Radiante (Frio, Relâmpago, Elétrico e Luz migram sozinhos em fichas, itens e NPCs); "Arcanismo + Núcleo" virou só Arcanismo (o Arcanismo já soma o Núcleo); textos com Núcleo, Constituição e Inteligência.
+- **Condições básicas com regra**: as 27 que estavam como "definido pelo Mestre" (Enredado, Desprevenido, Apavorado, Em Chamas, Sangrando, Núcleo Selado, Mana Instável, Revelado…) ganharam texto e efeitos automáticos na ficha.
+- **Gerar HUI**: no cartão da HUI e no Escudo, o Mestre gera a Habilidade Única Inicial pelas 6 respostas (1 técnica leve, 2 regulares e 1 suprema, dentro do Orçamento) e o criador abre preenchido para revisar.
+- **Bestiário**: 89 modelos prontos de NPC e monstro das três eras, do nível 1 ao 50 (aba Atores, Escudo, macro ou `api.bestiario()`). A ficha nasce com os números do nível escolhido e com as defesas, a tática, as habilidades e o loot do modelo.
+- **Tabela de inimigos recalibrada** (simulador em `ferramentas/simulador`): sem talentos, com treinamentos, habilidades e HUI. Quase igual até o nível 30, até ~10% mais forte do 31 ao 50. NPCs criados pela tabela com a Vida intocada recebem os números novos.
+- **Conteúdo**: 47 habilidades de exemplo (eram 32), 16 magias de Foco viraram magias comuns no Grimório (1º ao 4º círculo) e 56 itens novos de Briavoterna e Genesis (roupas, remédios, comida, granadas, venenos, equipamento, ferramentas e recipientes).
+- **Manual** com abas novas (Habilidades e HUI, Inimigos e encontros, Condições, Créditos) e o arquivo `CREDITOS.md`.
+- **Limpeza**: código sem uso removido (leitor antigo do PF2 SRD e funções duplicadas).
+
 ## Novidades da 0.9.2
 
-- **Grimório do Multiverso dentro do Foundry:** o site agora mora no GitHub Pages (`katsur1369.github.io/grimorio-do-multiverso`) e abre numa janela do Foundry pelos botões **Grimório** (aba Habilidades), **Site** (aba Magias), **Site do Grimório** (Escudo do Mestre) e **Abrir o site** (Grimório de Magias). Arraste um cartão (magia, ritual, habilidade de exemplo ou a habilidade montada no criador) para a ficha, ou clique em **Adicionar à ficha**. Magias do Grimório entram direto; habilidades de exemplo abrem a janela de aprender; a montada no criador abre o criador da ficha e vira projeto; a Habilidade Única Inicial fica com o Mestre. O endereço do site pode ser trocado nas configurações.
-- **Automação pelo texto:** criar ou colar uma habilidade, ou o novo botão **Automatizar pelo texto** no editor, lê o efeito e preenche ação, custo, uso, alcance, área, duração, teste (com a DT), dano e as **condições** que ele aplica. Cada condição vira um botão no cartão do chat ("Falhou? Lento") que aplica nos alvos marcados. Só preenche o que está vazio.
-- **Habilidades antigas no padrão do site:** a migração passa por todas as habilidades e magias do mundo e das fichas, automatiza as formas pelo texto e dá às habilidades feitas à mão a receita do criador (raridade, modo, modificadores e restrições), com o menu Aprimorar, Evoluir, Nova técnica e Remodelar. Habilidades de classe, raça, arquétipo e treino, magias do Grimório e a HUI só ganham a automação.
 - **Dobro e Passo no fluxo de defesa**: depois de Esquiva, Bloqueio ou Contra-ataque (ou sem reação), se o ataque acertou, quem tem a habilidade passa o dano para um aliado na cena com um clique. É ação livre: usa quando quiser, sem gastar a Reação. O aliado recebe o botão de dano e +5 no teste de ataque ou no dano do próximo ataque (um teste comum não gasta esse bônus). Fichas que já tinham a habilidade passam para ação livre.
 
 ## Novidades da 0.9.1

@@ -241,12 +241,6 @@ export function contaHabilidade(h = {}, { arquetipos = [], modo = "criar", antes
   };
 }
 
-/** CD de uma técnica: 10 + atributo (Mística: 10 + Arcanismo) + bônus da raridade. */
-export function cdTecnica({ natureza = "fisica", atributo = 0, arcanismo = 0, raridade = "comum", numeros = null } = {}) {
-  const R = RARIDADES_HAB[numeros] ?? RARIDADES_HAB[raridade] ?? RARIDADES_HAB.comum;
-  return 10 + (natureza === "mistica" ? n(arcanismo) : n(atributo)) + R.cd;
-}
-
 /** Limites por raridade (habilidades e magias juntas); a HUI e o que está fora do limite não contam. */
 export function contarLimites(poderes = []) {
   const usados = Object.fromEntries(RARIDADES_CRIAVEIS.map(r => [r, 0]));
@@ -473,4 +467,113 @@ export function repetidasHui(h = {}, unicas = []) {
   if (h.tema && temas.has(semAcento(h.tema))) out.push(`O tema "${h.tema}" já é de outra Única.`);
   for (const t of h.tecnicas ?? []) if (t.nome && nomes.has(semAcento(t.nome))) out.push(`A técnica "${t.nome}" tem o nome de outra Única.`);
   return out;
+}
+
+/* ---------------- Gerador automático da HUI (por regras) ---------------- */
+
+const POTENCIA_TXT = r => ({ golpe: `+${r.golpe} (ou +${r.golpeFixo})`, proprio: r.proprio, buff: `+${r.buff} (ou +${r.buffFixo})`, v: r.v, meio: Math.floor(r.v / 2) });
+const MOTIVO = { A: ["Obstinação", "da"], B: ["Promessa", "da"], C: ["Verdade", "da"], D: ["Liberdade", "da"], E: ["Superação", "da"], F: ["Ruptura", "da"] };
+const TITULO = { A: "Vontade Inquebrável", B: "Juramento Eterno", C: "Olhar da Verdade", D: "Caminho Próprio", E: "Além do Limite", F: "Mundo Refeito" };
+/** Molde de cada modo por peso: modificadores que cabem no Orçamento do Estágio I e o texto do efeito. */
+const MOLDES = {
+  golpe: {
+    nomes: ["Golpe", "Investida", "Corte"],
+    leve: { mods: { ignorarRd: 1 }, texto: p => `Ataque com a arma: ${p.golpe} de dano, ignorando 5 de RD.` },
+    regular: { mods: { condLeve: 1, ignorarRd: 1 }, restr: {}, texto: p => `Ataque com a arma: ${p.golpe} de dano, ignorando 5 de RD. O alvo faz Fortitude; se falhar, fica Desestabilizado até o fim do próximo turno dele.` },
+    suprema: { mods: { condicional: 1, condMedia: 1, ignorarRd: 1 }, restr: { porCena: 1 }, texto: p => `Um ataque decisivo: ${p.golpe} de dano, ignorando 5 de RD. Contra quem tiver mais PV máximos que você, o dano sobe para a Potência da raridade seguinte. O alvo faz Fortitude; se falhar, fica Fraco até o fim do próximo turno dele. 1x por combate.` }
+  },
+  explosao: {
+    nomes: ["Onda", "Erupção", "Clamor"],
+    regular: { mods: { area1: 1 }, texto: p => `Cone de 4,5 m: ${p.proprio} + atributo de dano; Reflexo contra a CD para metade.` },
+    suprema: { mods: { area2: 1, condLeve: 1 }, restr: { porCena: 1 }, texto: p => `Esfera de 3 m ao seu redor: ${p.proprio} + atributo de dano; Reflexo contra a CD para metade, e quem falha fica Caído. 1x por combate.` }
+  },
+  defesa: {
+    nomes: ["Égide", "Guarda", "Escudo"],
+    leve: { mods: { protegeAliado: 1 }, texto: p => `Reação, 1x por rodada: reduz o dano de um ataque em ${p.golpe} + atributo, em você ou num aliado a 1,5 m.` },
+    regular: { mods: { protegeAliado: 1, alcance9: 1 }, texto: p => `Reação, 1x por rodada: reduz o dano de um ataque em ${p.golpe} + atributo, em você ou num aliado a até 9 m.` },
+    suprema: { mods: { area2: 1, removerLeve: 1, beneficioExtra: 0 }, restr: { porCena: 1 }, texto: p => `Reação: quando aliados a até 9 m forem atingidos, o dano de cada um cai ${p.golpe} + atributo, e cada um perde uma condição leve. 1x por combate.` }
+  },
+  suporte: {
+    nomes: ["Chamado", "Elo", "Bênção"],
+    leve: { mods: { dur3: 1, removerLeve: 1 }, texto: p => `Um aliado a até 9 m ganha +${p.meio} nos testes por 3 rodadas e perde uma condição leve.` },
+    regular: { mods: { dur3: 1, removerLeve: 1, alcance9: 1 }, texto: p => `Um aliado a até 18 m ganha +${p.meio} no acerto e na CA por 3 rodadas e perde uma condição leve.` },
+    suprema: { mods: { area2: 1, dur3: 1, removerLeve: 1 }, restr: { porCena: 1 }, texto: p => `Todos os aliados a até 9 m ganham +${p.meio} no acerto, nos testes e na CA por 3 rodadas e perdem uma condição leve. 1x por combate.` }
+  },
+  cura: {
+    nomes: ["Sopro", "Renovação", "Alento"],
+    regular: { mods: { alcance9: 1, alvoExtra: 1 }, texto: p => `Cura ${p.golpe} + atributo em até dois aliados a até 9 m.` },
+    suprema: { mods: { area2: 1, removerMedia: 1 }, restr: { porCena: 1 }, texto: p => `Cura ${p.golpe} + atributo em todos os aliados a até 9 m e remove uma condição média de cada um. 1x por combate.` }
+  },
+  buff: {
+    nomes: ["Despertar", "Fúria", "Chama"],
+    leve: { mods: { dur3: 1, deslocamento: 1 }, texto: p => `Por 3 rodadas: ${p.buff} de dano por acerto e +3 m de deslocamento.` },
+    regular: { mods: { dur3: 1, beneficioExtra: 1 }, texto: p => `Por 3 rodadas: ${p.buff} de dano por acerto e +${p.meio} no acerto.` },
+    suprema: { mods: { dur1min: 1, beneficioExtra: 1, deslocamento: 1 }, restr: { porCena: 1 }, texto: p => `Por 1 minuto: ${p.buff} de dano por acerto, +${p.meio} no acerto e na CA e +3 m de deslocamento. 1x por combate.` }
+  },
+  movimento: {
+    nomes: ["Passo", "Salto", "Rastro"],
+    leve: { mods: { efeitoMenor: 2 }, texto: p => `Anda o deslocamento + ${1.5 * p.v} m sem provocar ataque de oportunidade, podendo correr por paredes.` },
+    regular: { mods: { teleporte: 1, efeitoMenor: 1 }, texto: () => `Teletransporte de 9 m para um ponto que consiga ver, sem provocar ataque de oportunidade.` },
+    suprema: { mods: { teleporte: 1, alvoExtra: 1, efeitoMenor: 1 }, restr: { porCena: 1 }, texto: () => `Você e um aliado a 1,5 m se teletransportam 9 m e o próximo ataque de cada um tem vantagem. 1x por combate.` }
+  },
+  utilidade: {
+    nomes: ["Leitura", "Visão", "Instinto"],
+    leve: { mods: { alcance18: 1 }, texto: p => `Escolha uma criatura a até 18 m: +${p.v} num teste ligado a ela até o início do seu próximo turno.` },
+    regular: { mods: { alcance18: 1, condLeve: 1 }, texto: p => `Uma criatura a até 18 m fica Revelada até o fim do próximo turno dela, e você ganha +${p.v} no próximo teste contra ela.` },
+    suprema: { mods: { area2: 1, condLeve: 1, efeitoMenor: 1 }, restr: { porCena: 1 }, texto: p => `Todas as criaturas a até 9 m ficam Reveladas, e você e os aliados ganham +${p.meio} contra elas por 3 rodadas. 1x por combate.` }
+  },
+  passiva: {
+    nomes: ["Marca", "Essência", "Instinto"],
+    leve: { mods: { beneficioExtra: 1 }, texto: p => `Sempre ligada: +${p.v} em duas perícias ligadas ao tema.` },
+    regular: { mods: { beneficioExtra: 1, efeitoMenor: 1 }, texto: p => `Sempre ligada: +${p.v} em Iniciativa e num teste de resistência, e um sentido aguçado ligado ao tema.` }
+  }
+};
+const Q1_MODO = { A: "golpe", B: "defesa", C: "suporte", D: "buff", E: "utilidade" };
+const Q3_MODO = { A: "golpe", B: "movimento", C: "defesa", D: "utilidade", E: "explosao", F: "buff" };
+const Q4_SUPREMA = { A: "explosao", B: "defesa", C: "golpe", D: "utilidade", E: "movimento", F: "buff" };
+const Q2_LEVE = { A: "buff", B: "defesa", C: "utilidade", D: "movimento", E: "passiva", F: "suporte" };
+const Q5_RESTRICAO = { A: ["colateralLeve", "Quando termina, fica Fraco até o fim do próximo turno."], B: ["acaoLenta", "Leva mais tempo para ativar (uma ação acima do normal)."], C: ["sacrificio", "Pode pagar com Vida no lugar do recurso (2 PV por ponto)."], D: ["condicaoUso", "Só funciona quando cumpre a condição do tema."], E: ["colateralPesado", "Depois de usar, sofre 1 nível de Exaustão."], F: null };
+const ALTERNATIVO = { golpe: "buff", buff: "golpe", defesa: "suporte", suporte: "cura", utilidade: "movimento", movimento: "utilidade", explosao: "golpe", cura: "suporte", passiva: "utilidade" };
+
+const capitalizar = t => { const x = String(t ?? "").trim().replace(/\s+/g, " "); return x.charAt(0).toUpperCase() + x.slice(1); };
+
+/** Monta uma HUI completa (Estágio I, peso 8) a partir das 6 respostas. `existentes`: Únicas do mundo para não repetir nomes. */
+export function gerarHui(respostas = {}, { arquetipo = "", existentes = [] } = {}) {
+  const L = k => String(respostas[k] ?? "").toUpperCase();
+  const desejo = String(respostas.q6 ?? "").trim() || "ser lembrado";
+  const tema = capitalizar(desejo.replace(/^(de |a |o |em )/i, "").replace(/[.!?]+$/, ""));
+  const natureza = /conjur/i.test(arquetipo) ? "mistica" : /artif/i.test(arquetipo) ? "tecnica" : "fisica";
+  const [palavra] = MOTIVO[L("q2")] ?? MOTIVO.A;
+  const usados = new Set();
+  const escolher = (modo, peso) => {
+    let m = modo;
+    for (let i = 0; i < 4 && (usados.has(m) || !MOLDES[m]?.[peso]); i++) m = ALTERNATIVO[m] ?? "utilidade";
+    if (usados.has(m) || !MOLDES[m]?.[peso]) m = Object.keys(MOLDES).find(x => !usados.has(x) && MOLDES[x][peso]) ?? "utilidade";
+    usados.add(m);
+    return m;
+  };
+  const sup = escolher(Q4_SUPREMA[L("q4")] ?? "golpe", "suprema");
+  const reg1 = escolher(Q1_MODO[L("q1")] ?? "golpe", "regular");
+  const reg2 = escolher(Q3_MODO[L("q3")] ?? "buff", "regular");
+  const leve = escolher(Q2_LEVE[L("q2")] ?? "passiva", "leve");
+  const preco = Q5_RESTRICAO[L("q5")];
+  const nomesUsados = new Set(existentes.flatMap(u => [u.nome, ...(u.tecnicas ?? [])]).map(x => String(x ?? "").toLowerCase()));
+  const nomeLivre = base => { let n = base, i = 2; while (nomesUsados.has(n.toLowerCase())) n = `${base} ${["II", "III", "IV", "V"][i - 2] ?? i}`, i++; nomesUsados.add(n.toLowerCase()); return n; };
+  const raridadePeso = { leve: "incomum", regular: "rara", suprema: "epica" };
+  const tecnica = (modo, peso, k) => {
+    const molde = MOLDES[modo][peso];
+    const R = RARIDADES_HAB[raridadePeso[peso]];
+    const restricoes = { ...(molde.restr ?? {}) };
+    let extra = "";
+    if (preco && peso === "suprema" && !restricoes[preco[0]]) { restricoes[preco[0]] = 1; extra = ` ${preco[1]}`; }
+    const nome = nomeLivre(`${MOLDES[modo].nomes[k % MOLDES[modo].nomes.length]} ${MOTIVO[L("q2")]?.[1] ?? "da"} ${palavra}`);
+    return { nome, peso, modo, mods: Object.fromEntries(Object.entries(molde.mods).filter(([, v]) => v)), restricoes, efeito: molde.texto(POTENCIA_TXT(R)) + extra };
+  };
+  const tecnicas = [tecnica(leve, "leve", 0), tecnica(reg1, "regular", 1), tecnica(reg2, "regular", 2), tecnica(sup, "suprema", 0)];
+  const titulo = TITULO[L("q2")] ?? "Legado";
+  return {
+    categoria: "unicaInicial", natureza, nome: nomeLivre(`${titulo}: ${tema}`), tipo: [...new Set(tecnicas.map(t => MODOS[t.modo].label))].join(" / "), tema: desejo,
+    descricao: `Nascida do desejo de ${desejo.replace(/[.!?]+$/, "")}. ${palavra} é o que move cada técnica: ela cresce com o personagem, estágio a estágio.`,
+    tecnicas, gerada: true
+  };
 }

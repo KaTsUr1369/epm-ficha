@@ -543,7 +543,7 @@ export const TRANSFORMACOES_PRONTAS = [
     custo: { recurso: "pe", valor: 5 }, custoPorTurno: true, duracao: 0, frenesi: true,
     mods: [{ alvo: "acerto", valor: 8 }, { alvo: "danoAtaque", valor: 10 }, { alvo: "deslocamento", valor: 8 }, { alvo: "pericia.percepcao", valor: 6 }, { alvo: "atributo.constituicao", valor: 5 }],
     descricao: "Transformação Suprema · 5 PE por turno · Pessoal. Libera completamente os instintos: a postura muda, os sentidos se aguçam e o corpo assume uma forma bestial, feita para caçar, perseguir e destruir.\n" +
-      "+8 Acerto, +10 Dano, +8 m de Movimento, +6 Percepção, +5 Vigor (Constituição).\n" +
+      "+8 Acerto, +10 Dano, +8 m de Movimento, +6 Percepção, +5 Constituição.\n" +
       "Predador Nato: não sofre penalidade por atacar enquanto se movimenta.\n" +
       "Caçada Implacável: ao atingir um alvo, pode se deslocar uma curta distância sem gastar ação.\n" +
       "Instinto de Sobrevivência: quando um ataque o deixaria fora de combate, pode fazer um teste para ficar de pé com um mínimo de energia.\n" +
@@ -629,8 +629,8 @@ export const TIPOS_DANO = [
   { id: "cortante", label: "Cortante", grupo: "fisicos", aliases: ["corte"], desc: "Lâminas, garras e objetos capazes de cortar." },
   { id: "perfurante", label: "Perfurante", grupo: "fisicos", aliases: ["perfuracao"], desc: "Ataques que atravessam ou perfuram o alvo." },
   { id: "fogo", label: "Fogo", grupo: "naturais", aliases: [], desc: "Chamas, combustão e calor extremo." },
-  { id: "gelo", label: "Frio", grupo: "naturais", aliases: ["gelo", "gelido", "congelante"], desc: "Congelamento, cristais de gelo e temperaturas extremamente baixas." },
-  { id: "raio", label: "Relâmpago", grupo: "naturais", aliases: ["raio", "eletrico", "eletricidade", "relampago"], desc: "Descargas elétricas e fenômenos eletromagnéticos." },
+  { id: "gelo", label: "Gelo", grupo: "naturais", aliases: ["frio", "gelido", "congelante"], desc: "Congelamento, cristais de gelo e temperaturas extremamente baixas." },
+  { id: "raio", label: "Raio", grupo: "naturais", aliases: ["relampago", "eletrico", "eletricidade"], desc: "Descargas elétricas e fenômenos eletromagnéticos." },
   { id: "acido", label: "Ácido", grupo: "naturais", aliases: [], desc: "Substâncias corrosivas que deterioram materiais e tecidos." },
   { id: "sonoro", label: "Sonoro", grupo: "naturais", aliases: ["trovao", "som", "trovejante"], desc: "Ondas sonoras, vibrações e frequências destrutivas." },
   { id: "venenoso", label: "Venenoso", grupo: "naturais", aliases: ["veneno", "venoso"], desc: "Toxinas e venenos que prejudicam o organismo." },
@@ -657,7 +657,7 @@ export const TIPOS_DANO = [
 ];
 /** Nomes antigos que viram os novos (migração de fichas e itens). */
 export const TIPOS_DANO_ANTIGOS = {
-  "Elétrico": "Relâmpago", "Eletrico": "Relâmpago", "Raio": "Relâmpago", "Gélido": "Frio", "Gelo": "Frio", "Trovejante": "Sonoro", "Som": "Sonoro",
+  "Elétrico": "Raio", "Eletrico": "Raio", "Relâmpago": "Raio", "Gélido": "Gelo", "Frio": "Gelo", "Trovejante": "Sonoro", "Som": "Sonoro",
   "Pressão": "Força", "Gravidade": "Força", "Arcano": "Força", "Sangue": "Necrótico", "Luz": "Radiante"
 };
 

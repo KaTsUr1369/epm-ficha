@@ -361,8 +361,8 @@ export const EFEITO_ELEMENTO = {
 };
 /** Elemento do Guerreiro Elemental → tipo de dano da ficha. */
 export const TIPO_DO_ELEMENTO = {
-  "Raio": "Relâmpago", "Gelo": "Frio", "Som": "Sonoro", "Pressão": "Força", "Gravidade": "Força", "Fogo Azul": "Fogo", "Raio Negro": "Relâmpago",
-  "Zero Absoluto": "Frio", "Vendaval": "Ar", "Ruído": "Sonoro", "Abalo Sísmico": "Terra"
+  "Som": "Sonoro", "Pressão": "Força", "Gravidade": "Força", "Fogo Azul": "Fogo", "Raio Negro": "Raio",
+  "Zero Absoluto": "Gelo", "Vendaval": "Ar", "Ruído": "Sonoro", "Abalo Sísmico": "Terra"
 };
 export const tipoDoElemento = el => TIPO_DO_ELEMENTO[el] ?? el;
 export const DANO_EFEITO_ELEMENTO = 15;

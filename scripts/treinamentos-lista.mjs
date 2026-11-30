@@ -21,7 +21,7 @@ export const HORAS_MES = 240;
 export const CATEGORIAS_TREINOS = [
   { id: "fisicos", label: "Físicos", icone: "fa-solid fa-person-running", dica: "Melhoram o corpo: deslocamento, defesa, mobilidade e fôlego." },
   { id: "arma", label: "De Arma", icone: "fa-solid fa-khanda", dica: "Mudam como o personagem usa as armas." },
-  { id: "aura", label: "De Aura", icone: "fa-solid fa-sun", dica: "Usam o Núcleo (Aura) como força física. Funcionam em cadeia, a partir da Aura Iniciante." },
+  { id: "aura", label: "De Aura", icone: "fa-solid fa-sun", dica: "Usam o Núcleo como força física. Funcionam em cadeia, a partir da Aura Iniciante." },
   { id: "magias", label: "De Magias", icone: "fa-solid fa-hat-wizard", dica: "Melhoram a conjuração." },
   { id: "extras", label: "Extras", icone: "fa-solid fa-dice", dica: "Treinamentos sociais, narrativos e de cotidiano." },
   { id: "oficio", label: "Ofício e Sobrevivência", icone: "fa-solid fa-hammer", dica: "Ligada à Criação de itens, à Durabilidade e às viagens." },

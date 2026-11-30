@@ -113,7 +113,7 @@ export async function criarArmaMagica(actor) {
     if (!item) return ui.notifications.warn("Escolha a arma do inventário.");
     await desfazerAnteriores(actor, anteriores.filter(i => i.id !== item.id));
     await item.update({ [`${P}.armaMagica`]: true, [`${P}.armaMagicaCategoria`]: categoria, [`${P}.armaMagicaCriada`]: false, [`${P}.armaMagicaSangue`]: false });
-    return nota(actor, `<p><strong>Arma Mágica:</strong> ${escapar(item.name)} imbuída com mana (${escapar(CATEGORIAS_ARMA_MAGICA[categoria].label)}). Ataques com ela usam Arcanismo + Núcleo.</p>`);
+    return nota(actor, `<p><strong>Arma Mágica:</strong> ${escapar(item.name)} imbuída com mana (${escapar(CATEGORIAS_ARMA_MAGICA[categoria].label)}). Ataques com ela usam Arcanismo.</p>`);
   }
 
   const x = armasDeDisparo().find(a => a.id === escolha.catalogo);

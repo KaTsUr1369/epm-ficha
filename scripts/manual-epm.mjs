@@ -1,6 +1,6 @@
 /**
- * Manual EPM (0.8.23): o diário "Manual da Ficha EPM" no compêndio "EPM · Manual", com as abas Começando,
- * Guia do jogador, Guia do Mestre, Regras rápidas e Patch notes (resumo de cada versão, lido do README).
+ * Manual EPM (0.8.23; revisto na 0.9.3): o diário "Manual da Ficha EPM" no compêndio "EPM · Manual", com as abas Começando,
+ * Guia do jogador, Habilidades e HUI, Guia do Mestre, Inimigos e encontros, Condições, Regras rápidas, Créditos e Patch notes.
  * Só dados e contas puras aqui; quem grava é conteudo-epm.mjs.
  */
 
@@ -28,7 +28,7 @@ export const PAGINAS_MANUAL = [
         "<strong>Combate:</strong> ataques, defesas, ações do turno e botões rápidos.",
         "<strong>Inventário:</strong> itens por categoria e raridade, mochilas, moedas e peso.",
         "<strong>Habilidades, Arquétipo e Magias:</strong> poderes, a árvore do arquétipo, a classe e o grimório.",
-        "<strong>Treinamentos:</strong> treinos (inclusive os antigos talentos), Oficina e criações.",
+        "<strong>Treinamentos:</strong> treinos (os antigos talentos viraram treinamentos), Oficina e criações.",
         "<strong>Sobre, Anotações, Relações, Bênçãos, Companheiros, Bestiário, Produção:</strong> a história, o diário de sessões, as pessoas e o resto da vida do personagem."
       ])
     ].join("")
@@ -41,7 +41,8 @@ export const PAGINAS_MANUAL = [
         "<strong>Perícia:</strong> clique no d20 da perícia. Shift dá vantagem; Ctrl dá desvantagem.",
         "<strong>Ataque:</strong> botão Atacar na arma (Inventário ou Combate). O diálogo deixa escolher vantagem, bônus, Ataque Extra e opções do arquétipo; o cartão mostra acerto, dano e crítico.",
         "<strong>Defesa:</strong> ao ser atacado, o cartão traz Esquiva (Reflexos), Bloqueio (Fortitude) e Contra-ataque (Luta).",
-        "<strong>Habilidade ou magia:</strong> botão Usar. O custo (PM, PE, PS ou Vida) sai sozinho."
+        "<strong>Habilidade ou magia:</strong> botão Usar. O custo (PM, PE, PS ou Vida) sai sozinho.",
+        "<strong>Dobro e Passo:</strong> depois da defesa, quando o seu ataque acerta, o cartão deixa passar o Dobro e Passo para um aliado da cena (ação livre, +5 no próximo teste de ataque dele)."
       ]),
       h(2, "Recursos e descanso"),
       ul([
@@ -68,6 +69,26 @@ export const PAGINAS_MANUAL = [
     ].join("")
   },
   {
+    nome: "Habilidades e HUI",
+    html: [
+      h(2, "Criar uma habilidade, magia ou ritual"),
+      ul([
+        "Aba Habilidades (ou Magias) → <strong>Criar</strong>. Escolha a categoria, a natureza (Física, Mística, Técnica ou Mental), a raridade e o modo de cada técnica (Golpe, Disparo, Explosão, Defesa, Cura, Suporte, Buff, Movimento, Utilidade ou Passiva).",
+        "Cada raridade dá um <strong>Orçamento</strong>: os modificadores (área, alcance, condição, ignorar RD…) gastam Orçamento e as restrições (1x por combate, sacrifício, condição de uso…) devolvem. O criador mostra a conta e não deixa passar do limite.",
+        "A <strong>Potência</strong> da raridade decide o dano, a cura e o bônus. A CD é 10 + atributo da natureza (Mística: 10 + Arcanismo) + o bônus da raridade.",
+        "Limite na ficha: 4 Épicas, 3 Lendárias, 2 Míticas e 2 Únicas. Mítica e Única pedem um Catalisador; a Única também pede o Despertar (o Mestre aprova o nome e o conceito).",
+        "<strong>Magia</strong> paga os PM do círculo (+50% com área) e precisa do círculo liberado. <strong>Ritual</strong> leva 10 minutos, gasta materiais em vez de PM e ganha +2 de Orçamento.",
+        "O compêndio <strong>EPM · Habilidades de exemplo</strong> tem 47 modelos prontos para copiar ou adaptar."
+      ]),
+      h(2, "Habilidade Única Inicial (HUI)"),
+      ul([
+        "No nível 1 o jogador responde 6 perguntas (aba Habilidades). As respostas vão para o Mestre.",
+        "O Mestre monta a HUI pelo criador, ou usa <strong>Gerar HUI</strong>: o módulo monta 4 técnicas (1 leve, 2 regulares e 1 suprema) pelas respostas, dentro do Orçamento, e abre o criador preenchido para revisar.",
+        "A HUI cresce com o personagem: Estágio II no nível 10, III no 20, IV no 30, V no 40 e VI no 50 (todas as técnicas Transcendidas)."
+      ])
+    ].join("")
+  },
+  {
     nome: "Guia do Mestre",
     html: [
       h(2, "Escudo do Mestre"),
@@ -78,8 +99,9 @@ export const PAGINAS_MANUAL = [
       ]),
       h(2, "NPCs"),
       ul([
-        "<strong>NPC rápido</strong> (aba Atores ou Escudo): tipo de ficha, força da criatura, nível, natureza, foco, tamanho, disposição e se é inteligente. A ficha já nasce com atributos, Vida, CA, acerto, CD e um ataque.",
-        "<strong>Preencher pelo nível</strong> (aba Mestre da ficha do NPC): ajusta CA, acerto, CD e Vida pela tabela de inimigos.",
+        "<strong>NPC rápido</strong> (aba Atores ou Escudo): tipo de ficha, força da criatura, nível, natureza, foco, tamanho, disposição e se é inteligente. A ficha já nasce com atributos, Vida, CA, acerto, CD e ataques.",
+        "<strong>Bestiário</strong> (aba Atores, Escudo ou macro): 89 modelos prontos das três eras. Escolha o modelo, o nível e a raridade; a ficha nasce com os números do nível e com as defesas, a tática, as habilidades e o loot do modelo.",
+        "<strong>Preencher pelo nível</strong> (aba Mestre da ficha do NPC): ajusta CA, acerto, CD, Vida e ataques pela tabela de inimigos.",
         "O compêndio <strong>EPM · NPCs modelo</strong> tem criaturas prontas por região."
       ]),
       h(2, "Itens e tesouros"),
@@ -95,15 +117,59 @@ export const PAGINAS_MANUAL = [
     ].join("")
   },
   {
+    nome: "Inimigos e encontros",
+    html: [
+      h(2, "Tabela de inimigos"),
+      ul([
+        "Uma linha por nível, de 1 a 100 (do 51 em diante é projeção, até existir o multiarquétipo). O ND do inimigo é o nível dele.",
+        "Tipos: <strong>Lacaio</strong> (1 ataque, ¼ da Vida), <strong>Monstro</strong> (2 ataques), <strong>Monstro Forte</strong> (3 ataques e área) e <strong>Chefe</strong> (4 ataques, 2 deles Lendárias, e área).",
+        "O dano da tabela é o total da rodada se tudo acertar; o módulo divide em ataques (uns 60% em d8 e o resto fixo).",
+        "Na 0.9.3 a tabela foi recalibrada sem talentos e com treinamentos, habilidades e HUI: quase igual até o nível 30 e até ~10% mais forte do 31 ao 50."
+      ]),
+      h(2, "Raridade e poder do grupo"),
+      ul([
+        "Raridade do inimigo: Comum, Raro (+1 e ×1,3), Épico (+2 e ×1,6) e Lendário (+3 e ×2) em CA, acerto e CD / Vida e dano.",
+        "Poder do grupo (opção do mundo): Fraco ×0,7, Normal ×1, Equipado ×1,2 (×1,1 do 31 em diante), Lendário ×1,45 (×1,25 do 31 em diante) na Vida e no dano."
+      ]),
+      h(2, "Orçamento do encontro"),
+      ul([
+        "Cada jogador vale 1. Custo: Lacaio 0,25, Monstro 1, Forte 2, Chefe 4, vezes o custo da raridade (Raro ×1,5, Épico ×2, Lendário ×3).",
+        "O Escudo mostra o custo do combate atual: Fácil até 60% do orçamento, Justo até 120%, Difícil acima disso."
+      ])
+    ].join("")
+  },
+  {
+    nome: "Condições",
+    html: [
+      p("As condições ficam no menu de efeitos do token e no Escudo. As automáticas mudam a ficha sozinhas; as outras trazem o texto da regra no cartão."),
+      h(2, "Peso das condições nas habilidades"),
+      ul([
+        "<strong>Leves:</strong> Desestabilizado, Desprevenido, Lento, Abalado, Caído, Revelado, Enredado, Surdo.",
+        "<strong>Médias:</strong> Cego, Silenciado, Preso, Sangrando, Em Chamas, Envenenado, Eletrizado, Enregelado, Fraco.",
+        "<strong>Fortes:</strong> Atordoado, Paralisado, Incapacitado, Apavorado. Dominado só a partir da Mítica."
+      ]),
+      h(2, "Algumas regras"),
+      ul([
+        "<strong>Desprevenido:</strong> −5 na CA e sem Reações. <strong>Indefeso:</strong> −10 na CA, sem Reações e ataques contra ele com vantagem.",
+        "<strong>Em Chamas:</strong> 1d6 de Fogo por turno (Ação Padrão apaga). <strong>Sangrando:</strong> 1d4 por turno (Fortitude CD 15 no fim do turno, Medicina DT 12 ou cura).",
+        "<strong>Núcleo Selado:</strong> sem Mana, magias nem habilidades que gastam PM. <strong>Mana Instável:</strong> desvantagem em ataques mágicos; ao conjurar, 1d6: no 1 a magia falha.",
+        "<strong>Confuso:</strong> 1d6 no início do turno (1–2 normal, 3–4 não age, 5 anda sem rumo, 6 ataca o mais próximo).",
+        "A lista completa, com o texto de cada uma, está no Escudo → Condições."
+      ])
+    ].join("")
+  },
+  {
     nome: "Regras rápidas",
     html: [
       h(2, "Testes"),
       ul([
         "Teste = 1d20 + perícia (pontos + atributos somados + outros) contra a DT.",
-        "CD das habilidades = 10 + Núcleo + Arcanismo (dá para trocar o atributo e a perícia na ficha).",
+        "CD das magias e habilidades Místicas = 10 + Arcanismo (o Arcanismo já soma o Núcleo). As outras naturezas usam 10 + o atributo delas.",
         "Crítico padrão: 20/×2; a margem e o multiplicador mudam com arma, arquétipo, classe e melhorias.",
         "Teto de Bônus das habilidades num mesmo teste: +5 (Nv. 1–10), +8 (11–30), +12 (31–50), +15 (51+). Itens, Bênçãos e Maldições ficam fora."
       ]),
+      h(2, "Tipos de dano"),
+      ul(["Físicos: Contundente, Cortante, Perfurante. Elementais: Fogo, Gelo, Raio, Ácido, Sonoro, Água, Ar, Terra. Energéticos e místicos: Força, Radiante, Necrótico, Sombra, Espiritual, Temporal, Corrupção. Outros: Psíquico, Venenoso, Queda. Tecnológicos: Balístico, Explosivo e os de Energia.", "Dano Verdadeiro (modificador de habilidade) não tem tipo: ignora resistência e imunidade."]),
       h(2, "Produção (Ofícios)"),
       ul([
         "Dificuldade Baixa CD 15, Média CD 25, Superior CD 35.",
@@ -119,6 +185,20 @@ export const PAGINAS_MANUAL = [
       ]),
       h(2, "Tempo"),
       ul(["Treino, criação e melhorias dividem 8 h por dia.", "6 h de treino = 5 PT."])
+    ].join("")
+  },
+  {
+    nome: "Créditos",
+    html: [
+      p("<strong>Escolhidos pelo Multiverso</strong>: sistema, cenário e textos de KaTsUr1369. Ficha e módulo feitos com a ajuda do Claude (Anthropic)."),
+      ul([
+        "<strong>Foundry VTT</strong> e o sistema <strong>dnd5e</strong> (Foundry Gaming LLC): plataforma em que a ficha roda. O módulo não inclui código deles.",
+        "<strong>Grimório de Magias</strong>: magias adaptadas do Pathfinder 2e (Paizo) e reescritas para o EPM. A licença que cobre a adaptação está no CREDITOS.md.",
+        "<strong>Fonte Cormorant Garamond</strong> (Christian Thalmann): SIL Open Font License 1.1 (fonts/OFL.txt).",
+        "<strong>Ícones</strong>: Font Awesome Free (incluído no Foundry) e os ícones do próprio Foundry.",
+        "Módulos recomendados (Polyglot, Carousel Combat Tracker, Item Piles, Simple Calendar, Quench): de seus autores, cada um com a sua licença.",
+        "Detalhes no arquivo CREDITOS.md do módulo."
+      ])
     ].join("")
   }
 ];

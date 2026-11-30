@@ -250,16 +250,6 @@ export function valorUnico(v) {
   return t.split(",").map(x => x.trim()).find(x => x && x !== ".") ?? "";
 }
 
-/** Chaves de primeiro nível que faltam numa ficha (para inicializar atores antigos). */
-export function camposFaltando(bruto = {}, listaPericias = PERICIAS_PADRAO) {
-  const padrao = dadosPadrao(listaPericias);
-  const faltando = {};
-  for (const [k, v] of Object.entries(padrao)) {
-    if (bruto?.[k] === undefined) faltando[k] = v;
-  }
-  return faltando;
-}
-
 /**
  * Atualizações (caminhos relativos a flags.epm-ficha) que levam uma ficha para a versão atual:
  * Joias de Kan viram Dracmas, a exaustão acima de 6 volta a 6 (não há mais coma) e
@@ -1242,8 +1232,6 @@ export function normalizarForma(id, fo = {}) {
     dano: { formula: String(fo.dano?.formula ?? "").trim(), tipo: fo.dano?.tipo ?? "" },
     efeito: fo.efeito ?? "",
     uso: USOS_FORMA[fo.uso] ? fo.uso : "livre",
-    // Condições que a forma aplica (botões no cartão); lidas do texto pela automação (0.9.2)
-    condicoes: Array.isArray(fo.condicoes) ? fo.condicoes.filter(c => typeof c === "string" && c) : [],
     requisitos: Object.fromEntries(Object.keys(REQUISITOS).map(k => [k, !!fo.requisitos?.[k]])),
     bonus: normalizarBonusSituacional(fo.bonus)
   };

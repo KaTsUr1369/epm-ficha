@@ -1,0 +1,35 @@
+/* O básico que o Foundry daria às janelas. O visual do EPM vem depois, do próprio módulo. */
+@font-face { font-family: "Signika"; src: url("fontes/signika.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: #0C1124; color: #EDE6D3; font: 14px/1.4 "Signika", "Segoe UI", system-ui, sans-serif; overflow: hidden; color-scheme: dark; --font-primary: "Signika", "Segoe UI", system-ui, sans-serif; --font-size-14: 14px; }
+[hidden] { display: none !important; }
+button, input, select, textarea { font-family: inherit; font-size: inherit; line-height: inherit; color: inherit; }
+.fa-solid, .fas { font-family: "Font Awesome 6 Free"; font-weight: 900; }
+button { cursor: pointer; background: #1C2548; border: 1px solid #3D4C85; border-radius: 5px; padding: 4px 10px; min-height: 28px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+button:hover:not(:disabled) { border-color: #9C7F3E; }
+button:disabled { opacity: .5; cursor: default; }
+input:not([type=checkbox], [type=radio], [type=range], [type=color]), select, textarea { background: #0C1124; border: 1px solid #2A3560; border-radius: 4px; padding: 4px 7px; width: 100%; min-width: 0; }
+input[type=checkbox], input[type=radio] { accent-color: #E2C27A; width: 15px; height: 15px; flex: none; margin: 2px; }
+option { background: #161E38; }
+:focus-visible { outline: 2px solid #E2C27A; outline-offset: 1px; }
+a { color: #E2C27A; } p { margin: .45em 0; } img { border: 0; max-width: 100%; } ul, ol { padding-left: 1.4em; } fieldset { border: 1px solid #2A3560; border-radius: 5px; min-width: 0; }
+h1, h2, h3, h4 { margin: .4em 0; } hr { border: 0; border-top: 1px solid #2A3560; } table { border-collapse: collapse; width: 100%; } th, td { padding: 3px 6px; text-align: left; border-bottom: 1px solid #2A3560; }
+* { scrollbar-width: thin; scrollbar-color: #3D4C85 transparent; }
+.application { position: absolute; display: flex; flex-direction: column; margin: 0; padding: 0; background: #10162B; color: #EDE6D3; border: 1px solid #3D4C85; border-radius: 8px; box-shadow: 0 12px 40px #0009; overflow: hidden; inset: auto; }
+.application > .window-header { flex: none; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 6px 0 12px; background: #0C1124; border-bottom: 1px solid #E2C27A61; cursor: grab; touch-action: none; user-select: none; }
+.application .window-title { flex: 1; font-size: 15px; font-weight: 600; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #E2C27A; border: 0; }
+.application .window-header .header-control { flex: none; width: 28px; height: 28px; min-height: 0; padding: 0; background: none; border: 0; color: #B3B4CC; }
+.application .window-header .header-control:hover { color: #fff; }
+.application > .window-content { flex: 1; min-height: 0; overflow: auto; padding: 12px; display: flex; flex-direction: column; }
+.application.epm-cheia { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important; border: 0; border-radius: 0; box-shadow: none; }
+.application.epm-cheia > .window-header { cursor: default; } .application.epm-cheia .window-resize-handle { display: none; }
+.window-resize-handle { position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; cursor: nwse-resize; touch-action: none; background: linear-gradient(135deg, transparent 50%, #3D4C85 50%); }
+.epm-arrastando, .epm-arrastando * { user-select: none !important; } .epm-arrastando iframe { pointer-events: none; }
+.dialog-form { display: flex; flex-direction: column; gap: 12px; } .dialog-content { max-height: 68vh; overflow: auto; padding: 2px; }
+.form-footer { display: flex; flex-wrap: wrap; gap: 8px; } .form-footer button { flex: 1 1 auto; min-height: 34px; }
+.form-group { display: flex; align-items: center; gap: 8px; margin: 4px 0; } .form-group label { flex: 1; } .form-group input { flex: 1; } .hint { color: #B3B4CC; font-size: 12.5px; }
+.epm-veu { position: absolute; inset: 0; background: #060914a8; }
+prose-mirror { display: block; border: 1px solid #2A3560; border-radius: 5px; background: #0C1124; }
+prose-mirror .editor-content { min-height: 90px; padding: 8px 10px; outline: none; } prose-mirror[compact] .editor-content { min-height: 48px; }
+.epm-rico-barra { display: flex; gap: 2px; padding: 3px; border-bottom: 1px solid #2A3560; } .epm-rico-barra button { min-height: 24px; height: 24px; width: 28px; padding: 0; background: none; border: 0; color: #B3B4CC; font-size: 12px; }

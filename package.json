@@ -1,0 +1,18 @@
+{
+  "name": "epm-owlbear",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/signika": "^6.0.2",
+    "@fortawesome/fontawesome-free": "^6.7.2",
+    "@owlbear-rodeo/sdk": "^3.0.0",
+    "handlebars": "^4.7.8"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

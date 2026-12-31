@@ -19,6 +19,9 @@ export class Rede {
   constructor({ obr = null, sala = "" }) {
     this.ouvintes = new Set();
     this.partes = new Map();
+    this.vistas = new Set();
+    this.ultimoPedaco = 0;
+    this.aoPerder = null; // uma mensagem não saiu ou não chegou inteira
     this.fila = Promise.resolve();
     this.chegada = Promise.resolve();
     if (obr) {
@@ -36,15 +39,17 @@ export class Rede {
   enviar(msg) {
     this.fila = this.fila.then(async () => {
       const texto = JSON.stringify(msg);
-      if (new Blob([texto]).size < PEDACO) return this.tentar({ m: texto });
-      const b64 = await compactar(texto);
       const id = randomID(8);
+      // Mede já embrulhada: cada aspas do texto vira duas letras
+      const curta = { m: texto, k: id };
+      if (new Blob([JSON.stringify(curta)]).size < PEDACO) return this.tentar(curta);
+      const b64 = await compactar(texto);
       const n = Math.ceil(b64.length / PEDACO);
       for (let i = 0; i < n; i++) {
         await this.tentar({ id, i, n, p: b64.slice(i * PEDACO, (i + 1) * PEDACO) });
         if (i < n - 1) await new Promise(r => setTimeout(r, 70));
       }
-    }).catch(err => console.warn("EPM | rede", err));
+    }).catch(err => { console.warn("EPM | rede", err); this.aoPerder?.(); });
     return this.fila;
   }
   async tentar(m) {
@@ -56,19 +61,27 @@ export class Rede {
     }
   }
   receber(d) {
+    if (d?.id) this.ultimoPedaco = Date.now();
     // Uma de cada vez: descompactar demora e não pode trocar a ordem das mudanças
     this.chegada = this.chegada.then(async () => {
       if (!d) return;
       let texto = d.m;
+      // Sem resposta em 5 s o envio é repetido, mas a primeira pode ter chegado: cada mensagem vale uma vez
+      const k = d.k ?? d.id;
+      if (k && this.vistas.has(k)) return;
       if (d.id) {
         const g = this.partes.get(d.id) ?? { n: d.n, p: [] };
+        clearTimeout(g.t);
+        g.t = setTimeout(() => { if (this.partes.delete(d.id)) this.aoPerder?.(); }, 20000);
         g.p[d.i] = d.p;
         this.partes.set(d.id, g);
         if (this.partes.size > 60) this.partes.delete(this.partes.keys().next().value);
         if (g.p.filter(Boolean).length < g.n) return;
         this.partes.delete(d.id);
+        clearTimeout(g.t);
         texto = await abrir(g.p.join(""));
       }
+      if (k) { this.vistas.add(k); if (this.vistas.size > 500) this.vistas.delete(this.vistas.values().next().value); }
       const msg = JSON.parse(texto);
       for (const fn of this.ouvintes) await fn(msg);
     }).catch(err => console.warn("EPM | mensagem recebida", err));

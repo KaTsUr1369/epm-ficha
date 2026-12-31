@@ -39,9 +39,9 @@ if (escolha.imagens) {
   const lados = new Map();
   const ver = (v, lado) => {
     if (typeof v === "string") {
-      const tem = v.match(/^(?!data:|https?:|modules\/epm-ficha\/).+\.(webp|png|jpe?g|gif|svg|avif)$/i);
+      const tem = v.match(/^(?!data:|https?:|modules\/epm-ficha\/).+\.(webp|png|jpe?g|gif|svg|avif)(\?[^\s<>]*)?$/i);
       if (tem) lados.set(v, Math.max(lados.get(v) ?? 0, lado));
-      for (const m of v.matchAll(/src="([^"]+\.(?:webp|png|jpe?g|gif|avif))"/gi)) if (!/^(data:|https?:)/.test(m[1])) lados.set(m[1], Math.max(lados.get(m[1]) ?? 0, 480));
+      for (const m of v.matchAll(/src="([^"]+\.(?:webp|png|jpe?g|gif|avif)(?:\?[^\"]*)?)"/gi)) if (!/^(data:|https?:)/.test(m[1])) lados.set(m[1], Math.max(lados.get(m[1]) ?? 0, 480));
     } else if (v && typeof v === "object") for (const x of Object.values(v)) ver(x, lado);
   };
   for (const a of pacote.atores) { const { items, ...resto } = a; ver(resto, 420); ver(items, 64); }

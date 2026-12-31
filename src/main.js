@@ -67,7 +67,8 @@ function montarFoundry(eu) {
     isNewerVersion: (a, b) => { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
   };
   const colecoes = { actors: D.colecao("actors"), items: D.colecao("items"), users: D.colecao("users"), messages: D.colecao("messages"), folders: D.colecao("folders"), macros: D.colecao("macros"), journal: D.colecao("journal"), tables: D.colecao("tables"), combats: D.colecao("combats") };
-  Object.defineProperty(colecoes.users, "activeGM", { get() { return this.filter(u => u.active && u.isGM).sort((a, b) => (a.id < b.id ? -1 : 1))[0] ?? null; } });
+  Object.defineProperty(colecoes.users, "activeGM", { get() { const janela = u => u.isSelf || !!mundo.comJanela?.has(u.id);
+    return this.filter(u => u.active && u.isGM).sort((a, b) => janela(b) - janela(a) || (a.id < b.id ? -1 : 1))[0] ?? null; } });
   Object.defineProperty(colecoes.users, "current", { get() { return this.get(eu.id); } });
   mundo.pacotes = new Collection();
 
@@ -175,7 +176,10 @@ async function iniciar() {
   let papelAtual = eu.papel;
   const papel = () => papelAtual;
   await mundo.mesa.abrir();
-  addEventListener("pagehide", () => { mundo.mesa.despejar(); new BroadcastChannel("epm-pedido").postMessage({ acao: "saiu" }); });
+  addEventListener("pagehide", () => { mundo.mesa.despejar(); new BroadcastChannel("epm-pedido").postMessage({ acao: "saiu", sala: eu.sala }); });
+  mundo.rede.aoPerder = () => mundo.mesa.reconferir();
+  addEventListener("online", () => mundo.mesa.reconferir());
+  mundo.mesa.aoFalhar = () => Tela.notifications.error("O navegador não conseguiu guardar as fichas (sem espaço?). Baixe uma cópia de segurança na aba Mesa antes de fechar.", { permanent: true });
 
   montarFoundry(eu);
   ajustes.register("epm-owlbear", "tempo", { scope: "world", type: Number, default: 0, onChange: () => Hooks.callAll("updateWorldTime", game.time.worldTime, 0) });
@@ -187,14 +191,19 @@ async function iniciar() {
   // Presença e cadastro de quem joga
   const cadastrar = () => {
     const velho = mundo.mesa.ler("users", eu.id), novo = { name: eu.nome, papel: papelAtual, color: eu.cor };
-    if (!velho) mundo.mesa.fazer({ tipo: "criar", coll: "users", id: eu.id, dados: { _id: eu.id, flags: {}, ...novo } });
+    // Navegador novo: a mesa pode já conhecer esta pessoa (com o personagem dela); o cadastro daqui não passa por cima
+    if (!velho) mundo.mesa.semear("users", eu.id, { _id: eu.id, flags: {}, ...novo });
     else { const m = U.soMudancas(velho, novo); if (Object.keys(m).length) mundo.mesa.fazer({ tipo: "mudar", coll: "users", id: eu.id, mud: m }); }
   };
   D.carregarColecoes();
   mundo.mesa.ouvintes.add(D.aoMudarMesa);
   cadastrar();
+  mundo.mesa.ouvintes.add(ev => { if (ev.tipo === "cheio" && ev.coll === "users" && ev.id === eu.id) cadastrar(); });
   if (mundo.obr) {
-    const gente = l => { mundo.presentes = new Set([eu.id, ...l.map(p => p.id)]); Hooks.callAll("epmPresenca"); };
+    const gente = l => { mundo.presentes = new Set([eu.id, ...l.map(p => p.id)]); mundo.comJanela = new Set(l.filter(p => p.metadata?.[`${NS}/janela`]).map(p => p.id)); Hooks.callAll("epmPresenca"); };
+    // Conta para os outros que a janela está carregada: com dois Mestres, quem está só com a sala aberta não cuida das automações
+    // (quem desmarca é a página de fundo: uma janela que está fechando não consegue mais falar com o Owlbear)
+    OBR.player.setMetadata({ [`${NS}/janela`]: true }).catch(() => null);
     gente(await OBR.party.getPlayers());
     OBR.party.onChange(gente);
     OBR.player.onChange(p => { if (p.role !== papelAtual) { papelAtual = p.role; cadastrar(); setTimeout(() => location.reload(), 400); } else if (p.name !== eu.nome || p.color !== eu.cor) { eu.nome = p.name; eu.cor = p.color; cadastrar(); } });

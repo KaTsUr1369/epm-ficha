@@ -31,15 +31,30 @@ OBR.onReady(async () => {
   let mestre = (await OBR.player.getRole()) === "GM";
   OBR.player.onChange(p => { mestre = p.role === "GM"; });
   const rede = new Rede({ obr: OBR, sala });
+  const janelaAberta = async () => { const { held = [] } = (await navigator.locks?.query?.()) ?? {}; return held.some(l => l.name === `epm-janela-${sala}`); };
+  let dormiu = false, acordando = null;
+  /** A janela mudou os dados enquanto esta página descansava: lê tudo de novo do navegador. */
+  const acordar = () => {
+    if (dormiu) { dormiu = false; acordando = (async () => { mesa.despejar(); mesa.docs.clear(); await mesa.abrir(); })(); }
+    return acordando;
+  };
   const mesa = new Mesa({ sala, rede: { ouvir: fn => rede.ouvir(async m => {
     // Com a janela do EPM carregada, é ela quem cuida de tudo
-    const { held = [] } = (await navigator.locks?.query?.()) ?? {};
-    if (held.some(l => l.name === `epm-janela-${sala}`)) { dormiu = true; return; }
-    if (dormiu) { dormiu = false; mesa.docs.clear(); await mesa.abrir(); }
+    if (await janelaAberta()) { dormiu = true; return; }
+    await acordar();
     return fn(m);
-  }), enviar: m => rede.enviar(m) }, eu, souMestre: () => mestre });
-  let dormiu = false;
-  new BroadcastChannel("epm-pedido").onmessage = ev => { if (ev.data?.acao === "saiu") dormiu = true; };
+  }), enviar: m => rede.enviar(m), get ultimoPedaco() { return rede.ultimoPedaco; } }, eu, souMestre: () => mestre });
+  mesa.livre = async () => !(await janelaAberta());
+  rede.aoPerder = () => mesa.reconferir();
+  const assumir = async () => {
+    if (await janelaAberta()) return;
+    OBR.player.setMetadata({ [`${NS}/janela`]: false }).catch(() => null);
+    await acordar();
+    mesa.oi();
+  };
+  // Ao fechar, a janela pode não ter mandado a última mudança: esta página confere com a mesa
+  new BroadcastChannel("epm-pedido").onmessage = ev => { if (ev.data?.acao === "saiu" && ev.data.sala === sala) { dormiu = true; setTimeout(assumir, 1200); } };
   await mesa.abrir();
-  setTimeout(async () => { const { held = [] } = (await navigator.locks?.query?.()) ?? {}; if (!held.some(l => l.name === `epm-janela-${sala}`)) mesa.oi(); }, 4000);
+  setTimeout(assumir, 4000);
+  addEventListener("online", () => mesa.reconferir());
 });

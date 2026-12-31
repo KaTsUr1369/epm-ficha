@@ -41,9 +41,12 @@ export class Mesa {
   /** `passiva`: página de fundo, sem cópia na memória (lê do banco a cada mensagem). */
   constructor({ sala, rede, eu, souMestre = () => false }) {
     Object.assign(this, { sala, rede, eu, souMestre });
+    // A mesma conta pode estar em dois aparelhos: cada janela tem o seu código
+    this.cx = randomID(8);
     this.docs = new Map();
     this.ouvintes = new Set();
     this.aoGravar = null;
+    this.aoFalhar = null;
     this.gravando = new Map();
     this.pedidos = new Map();
     rede.ouvir(m => this.receber(m));
@@ -77,9 +80,17 @@ export class Mesa {
     for (const ch of chaves) { clearTimeout(this.gravando.get(ch)); this.gravando.delete(ch); }
     if (!this.db || !chaves.length) return;
     try {
-      const st = this.db.transaction("docs", "readwrite").objectStore("docs");
+      const tx = this.db.transaction("docs", "readwrite"), st = tx.objectStore("docs");
+      tx.onabort = () => this.falhouGravar(tx.error);
       for (const ch of chaves) { const r = this.docs.get(ch); if (r) st.put(clonar(r), `${this.sala}|${ch}`); else st.delete(`${this.sala}|${ch}`); }
-    } catch (err) { console.warn("EPM | gravar", err); }
+    } catch (err) { this.falhouGravar(err); }
+  }
+  /** Disco cheio ou banco fechado pelo navegador: a pessoa precisa saber que não ficou guardado. */
+  falhouGravar(err) {
+    console.warn("EPM | gravar", err);
+    if (this.semBanco) return;
+    this.semBanco = true;
+    this.aoFalhar?.(err);
   }
   /** Grava já o que está na fila (a página vai fechar). */
   despejar() { this.gravarJa([...this.gravando.keys()]); }
@@ -91,15 +102,25 @@ export class Mesa {
   fazer(op, { opcoes = {} } = {}) {
     const ch = chaveDe(op.coll, op.id);
     const antes = this.docs.get(ch);
-    const rev = this.novaRev(antes?.rev);
+    // Mudar o que não existe aqui viraria um "apagado" para a mesa toda
+    if (op.tipo !== "criar" && op.tipo !== "apagar" && (!antes || antes.morto)) return;
+    // Conversa: sempre depois da última mensagem, senão quem tem o relógio atrasado perde o que escreveu na poda
+    const rev = this.novaRev(antes?.rev ?? (op.coll === "messages" ? this.revsChat().at(-1) : ""));
     this.guardar(ch, rev, aplicarOp(antes?.morto ? null : antes?.dados ?? null, op));
     let limpas = {};
     try { limpas = clonar(opcoes) ?? {}; } catch { /* opções que não viram texto ficam só aqui */ }
-    this.rede.enviar({ t: "op", op, antes: antes?.rev ?? "", rev, de: this.eu, opcoes: limpas });
+    this.mandar({ t: "op", op, antes: antes?.rev ?? "", rev, opcoes: limpas });
     this.avisar({ tipo: "op", op, opcoes, de: this.eu, remoto: false });
     this.aoGravar?.(ch);
     if (op.coll === "messages" && op.tipo === "criar") this.podarChat();
   }
+  mandar(m) { return this.rede.enviar({ ...m, de: this.eu, cx: this.cx }); }
+  /** Documento provisório: aparece aqui já, mas perde para qualquer versão que a mesa tenha. */
+  semear(coll, id, dados) {
+    this.guardar(chaveDe(coll, id), `${"1".padStart(9, "0")}-${this.eu.slice(0, 6)}`, dados);
+    this.avisar({ tipo: "op", op: { tipo: "criar", coll, id, dados }, opcoes: {}, de: this.eu, remoto: false });
+  }
+  revsChat() { return [...this.docs].filter(([ch]) => ch.startsWith("messages/")).map(([, r]) => r.rev).sort(); }
   guardar(ch, rev, dados) {
     if (dados === null) this.docs.set(ch, { rev, morto: true });
     else this.docs.set(ch, { rev, dados });
@@ -120,70 +141,100 @@ export class Mesa {
     return idx;
   }
   /** Ao entrar: conta o que tenho; quem estiver na mesa manda o que falta. */
-  oi() { return this.rede.enviar({ t: "oi", de: this.eu, idx: this.indice() }); }
+  oi() { return this.mandar({ t: "oi", idx: this.indice() }); }
+  /** Alguma mensagem se perdeu (rede caiu, pedaço que não chegou): compara tudo de novo daqui a pouco. */
+  reconferir() { clearTimeout(this.tConferir); this.tConferir = setTimeout(async () => { if (!this.livre || (await this.livre())) this.oi(); }, 5000); }
 
   enviarDocs(chaves, para) {
     const docs = chaves.map(ch => [ch, this.docs.get(ch)]).filter(([, r]) => r);
-    for (let i = 0; i < docs.length; i += 4) this.rede.enviar({ t: "docs", de: this.eu, para, docs: docs.slice(i, i + 4) });
+    for (let i = 0; i < docs.length; i += 4) this.mandar({ t: "docs", para, docs: docs.slice(i, i + 4) });
   }
 
   async receber(m) {
-    if (!m || m.de === this.eu) return;
+    if (!m || (m.cx ? m.cx === this.cx : m.de === this.eu)) return;
+    const quem = m.cx ?? m.de;
     if (m.t === "op") return this.receberOp(m);
     if (m.t === "oi") {
       const meu = this.indice();
       const mandar = Object.keys(meu).filter(ch => !(m.idx[ch] >= meu[ch]));
-      const quero = Object.keys(m.idx).filter(ch => !(this.docs.get(ch)?.rev >= m.idx[ch]) && !(ch.startsWith("messages/") && !this.docs.has(ch) && Object.keys(meu).length > 400));
-      const jaFoi = new Set();
-      this.pedidos.set(m.de, jaFoi);
-      // O Mestre responde antes; os outros só mandam o que ninguém mandou
-      setTimeout(() => {
-        const falta = mandar.filter(ch => !jaFoi.has(ch));
-        if (falta.length) this.enviarDocs(falta, m.de);
-      }, this.souMestre() ? 50 : 900 + Math.random() * 900);
-      if (quero.length) this.rede.enviar({ t: "quero", de: this.eu, para: m.de, chaves: quero });
+      const chat = this.revsChat(), piso = chat.length >= MAX_CHAT ? chat[0] : "";
+      const quero = Object.keys(m.idx).filter(ch => !(ch.startsWith("messages/") && m.idx[ch] < piso) && !(this.docs.get(ch)?.rev >= m.idx[ch]) && !(ch.startsWith("messages/") && !this.docs.has(ch) && Object.keys(meu).length > 400));
+      const p = { jaFoi: new Set(), quando: 0 };
+      this.pedidos.set(quem, p);
+      // O Mestre responde antes; os outros só mandam o que ninguém mandou, aos poucos, e esperam quem já está mandando
+      const mestre = this.souMestre();
+      const mandarFalta = () => {
+        const falta = mandar.filter(ch => !p.jaFoi.has(ch));
+        if (!falta.length || this.pedidos.get(quem) !== p) return;
+        if (mestre) return this.enviarDocs(falta, quem);
+        if (Date.now() - p.quando < 5000 || Date.now() - (this.rede.ultimoPedaco ?? 0) < 1500) return setTimeout(mandarFalta, 1000 + Math.random() * 1000);
+        const lote = falta.slice(0, 4);
+        for (const ch of lote) p.jaFoi.add(ch);
+        this.enviarDocs(lote, quem);
+        setTimeout(mandarFalta, 300);
+      };
+      setTimeout(mandarFalta, mestre ? 50 : 900 + Math.random() * 900);
+      if (quero.length) this.mandar({ t: "quero", para: quem, chaves: quero });
       return;
     }
-    if (m.t === "quero" && m.para === this.eu) return this.enviarDocs(m.chaves, m.de);
+    if (m.t === "quero" && m.para === this.cx) return this.enviarDocs(m.chaves, quem);
     if (m.t === "docs") {
-      for (const [ch] of m.docs) this.pedidos.get(m.para)?.add(ch);
-      for (const [ch, r] of m.docs) this.receberDoc(ch, r, m.de);
+      const p = this.pedidos.get(m.para);
+      if (p) p.quando = Date.now();
+      // Só conta como mandado se for tão novo quanto o que tenho
+      for (const [ch, r] of m.docs) if (p && r?.rev >= (this.docs.get(ch)?.rev ?? "")) p.jaFoi.add(ch);
+      for (const [ch, r] of m.docs) this.receberDoc(ch, r, this.autor(m));
+      if (m.docs.some(([ch]) => ch.startsWith("messages/"))) this.podarChat();
     }
     if (m.t === "socket") this.avisar({ tipo: "socket", canal: m.canal, dados: limparDados(m.dados), de: m.de });
   }
 
+  /** Quem mudou, para os ganchos do módulo. Outra janela da minha conta não sou eu: lá os ganchos já rodaram. */
+  autor(m) { return m.de === this.eu ? `${m.de}*` : m.de; }
+
   receberOp(m) {
     const op = limparDados(m.op);
     const ch = chaveDe(op.coll, op.id);
-    const atual = this.docs.get(ch);
-    if (op.tipo !== "criar" && op.tipo !== "apagar" && (!atual || atual.morto)) {
-      if (!atual || atual.rev < m.rev) this.rede.enviar({ t: "quero", de: this.eu, para: m.de, chaves: [ch] });
+    const atual = this.docs.get(ch), antes = m.antes ?? "", parcial = op.tipo !== "criar" && op.tipo !== "apagar";
+    if (atual?.rev === m.rev) return;
+    const pedir = () => this.mandar({ t: "quero", para: m.cx ?? m.de, chaves: [ch] });
+    if (parcial && (!atual || atual.morto)) {
+      // Quem mudou ainda não sabia que foi apagado: continua apagado, e o aviso vai de novo para todos
+      if (atual && atual.rev > antes) this.reenviarFinal(ch);
+      else pedir();
       return;
     }
     if (atual && atual.rev >= m.rev && (op.tipo === "criar" || op.tipo === "apagar")) return;
-    const divergiu = (atual?.rev ?? "") !== (m.antes ?? "");
-    this.guardar(ch, atual && atual.rev > m.rev ? atual.rev : m.rev, aplicarOp(atual?.morto ? null : atual?.dados ?? null, op));
-    this.avisar({ tipo: "op", op, opcoes: m.opcoes ?? {}, de: m.de, remoto: true });
+    const divergiu = (atual?.rev ?? "") !== antes;
+    // Perdi uma mudança anterior: aplico esta, mas fico com a versão velha e peço a ficha inteira
+    const perdi = parcial && antes > atual.rev;
+    this.guardar(ch, perdi || (atual && atual.rev > m.rev) ? atual.rev : m.rev, aplicarOp(atual?.morto ? null : atual?.dados ?? null, op));
+    this.avisar({ tipo: "op", op, opcoes: m.opcoes ?? {}, de: this.autor(m), remoto: true });
     if (op.coll === "messages" && op.tipo === "criar") this.podarChat();
+    if (perdi) return void pedir();
     // Duas pessoas mudaram a mesma ficha ao mesmo tempo: o Mestre reenvia a versão final para todos ficarem iguais
-    if (divergiu && this.souMestre() && op.tipo !== "criar") this.reenviarFinal(ch);
+    if (divergiu && op.tipo !== "criar") this.reenviarFinal(ch);
   }
+  /** Sem resposta do Mestre (ausente, ou foi ele quem não recebeu), outra pessoa reenvia. */
   reenviarFinal(ch) {
     clearTimeout(this.finais?.get(ch));
-    (this.finais ??= new Map()).set(ch, setTimeout(() => {
+    (this.finais ??= new Map()).set(ch, setTimeout(async () => {
+      this.finais.delete(ch);
+      if (this.livre && !(await this.livre())) return;
       const r = this.docs.get(ch);
       if (!r) return;
       r.rev = this.novaRev(r.rev);
       this.salvar(ch);
       this.enviarDocs([ch], "*");
       this.aoGravar?.(ch);
-    }, 1500));
+    }, this.souMestre() ? 1500 : 6000 + Math.random() * 4000));
   }
 
   /** Documento inteiro vindo de outra pessoa ou da nuvem. */
   receberDoc(ch, r, de = "nuvem") {
     const atual = this.docs.get(ch);
     if (!r?.rev || (atual && atual.rev >= r.rev)) return false;
+    clearTimeout(this.finais?.get(ch));
     const antes = atual?.morto ? null : atual?.dados ?? null;
     const dados = r.morto ? null : limparDados(r.dados);
     this.guardar(ch, r.rev, dados);

@@ -22,11 +22,19 @@ export class Nuvem {
     } catch (err) { this.estado = "erro"; this.erro = err.message; console.warn("EPM | nuvem", err); }
     return this.estado;
   }
-  gravar(ch) { if (FORA(ch)) return; this.pendentes.add(ch); clearTimeout(this.t); this.t = setTimeout(() => this.mandar().catch(err => { this.estado = "erro"; this.erro = err.message; console.warn("EPM | nuvem", err); }), 2500); }
+  gravar(ch) { if (FORA(ch)) return; this.pendentes.add(ch); this.agendar(2500); }
+  /** Falhou: tenta de novo em 30 s, mesmo que ninguém mude mais nada. */
+  agendar(ms) { clearTimeout(this.t); this.t = setTimeout(() => { if (mundo.nuvem === this) this.mandar().catch(err => { this.estado = "erro"; this.erro = err.message; console.warn("EPM | nuvem", err); this.agendar(30000); }); }, ms); }
   async mandar() {
     const lista = [...this.pendentes];
-    for (let i = 0; i < lista.length; i += 10) {
-      const lote = lista.slice(i, i + 10);
+    const lotes = [];
+    // Até 10 por vez e 3 MB: o banco recusa pedidos grandes demais
+    for (let i = 0, tam = Infinity; i < lista.length; i++) {
+      const t = JSON.stringify(mundo.mesa.docs.get(lista[i]) ?? "").length;
+      if (tam + t > 3e6 || lotes.at(-1).length >= 10) { lotes.push([]); tam = 0; }
+      lotes.at(-1).push(lista[i]); tam += t;
+    }
+    for (const lote of lotes) {
       const docs = lote.map(ch => ({ ch, r: mundo.mesa.docs.get(ch) })).filter(x => x.r).map(({ ch, r }) => ({ chave: ch, rev: r.rev, dados: r.morto ? null : r.dados, morto: !!r.morto }));
       await this.chamar("epm_gravar", { p_mesa: this.cfg.mesa, p_docs: docs });
       for (const { chave, rev } of docs) if (mundo.mesa.docs.get(chave)?.rev === rev) this.pendentes.delete(chave);

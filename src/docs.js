@@ -122,6 +122,7 @@ export class Doc {
     exigirDono(this);
     const m = expandObject(clonar(mud));
     delete m._id;
+    if (this instanceof User) delete m.papel; // o papel vem do Owlbear, não da ficha do usuário
     const N = this.documentName;
     const op = { ...opcoes };
     if (!Hooks.call(`preUpdate${N}`, this, m, op, mundo.eu)) return this;
@@ -398,9 +399,7 @@ export class Combat extends Doc {
   }
   async startCombat() {
     if (!this.combatants.size) return ui.notifications.warn("Adicione alguém ao combate antes de começar.");
-    const r = await this.mover(1, 0, 1);
-    Hooks.callAll("combatStart", this, { round: 1, turn: 0 });
-    return r;
+    return this.mover(1, 0, 1); // o gancho combatStart sai em aoMudarMesa, para chegar a todos
   }
   async nextTurn() {
     const t = this.turns;
@@ -422,7 +421,6 @@ export class Combat extends Doc {
   }
   async rollInitiative(ids, { formula = null } = {}) {
     const muds = [], rolls = [];
-    const atual = this.combatant?.id;
     for (const id of [ids].flat()) {
       const c = this.combatants.get(id);
       if (!c?.isOwner) continue;
@@ -430,14 +428,32 @@ export class Combat extends Doc {
       muds.push({ _id: id, initiative: r.total });
       rolls.push([c, r]);
     }
-    await this.updateEmbeddedDocuments("Combatant", muds);
-    if (atual && this.turns.findIndex(c => c.id === atual) !== this.turn) await this.update({ turn: this.turns.findIndex(c => c.id === atual) });
+    await this.updateEmbeddedDocuments("Combatant", muds, { epmManterVez: true });
     for (const [c, r] of rolls) await r.toMessage({ speaker: ChatMessage.getSpeaker({ actor: c.actor }), flavor: `<strong>${escapar(c.name)}: Iniciativa</strong>`, ...(c.hidden ? { whisper: game.users.filter(u => u.isGM).map(u => u.id) } : {}) });
     return this;
   }
   rollNPC() { return this.rollInitiative(this.combatants.filter(c => c.isNPC && c.initiative === null).map(c => c.id)); }
   rollAll() { return this.rollInitiative(this.combatants.filter(c => c.initiative === null).map(c => c.id)); }
-  setInitiative(id, v) { return this.updateEmbeddedDocuments("Combatant", [{ _id: id, initiative: v }]); }
+  setInitiative(id, v) { return this.updateEmbeddedDocuments("Combatant", [{ _id: id, initiative: v }], { epmManterVez: true }); }
+  /** A ordem mudou no meio do combate (iniciativa, alguém entrou ou saiu): a vez continua com a mesma pessoa. */
+  async manterVez(fazer, { sempre = true } = {}) {
+    const vez = this.combatant, era = this.turn;
+    const r = await fazer();
+    if (!vez || !this.turns.length) return r;
+    const i = this.turns.findIndex(c => c.id === vez.id);
+    // Quem estava na vez saiu: assume quem vinha depois (se era o último, começa a rodada seguinte)
+    if (i < 0) { if (era >= this.turns.length) await this.nextRound(); return r; }
+    // "Atrasar turno" baixa a própria iniciativa: a vez passa para o seguinte, no mesmo lugar da fila
+    if (i !== era && (sempre || i < era)) await this.update({ turn: i }, { epmReordem: true });
+    return r;
+  }
+  createEmbeddedDocuments(n, l, op = {}) { return this.manterVez(() => super.createEmbeddedDocuments(n, l, op)); }
+  deleteEmbeddedDocuments(n, ids, op = {}) { return this.manterVez(() => super.deleteEmbeddedDocuments(n, ids, op)); }
+  updateEmbeddedDocuments(n, l, op = {}) {
+    if (!l.some(u => "initiative" in u)) return super.updateEmbeddedDocuments(n, l, op);
+    const propria = l.some(u => (u._id ?? u.id) === this.combatant?.id);
+    return this.manterVez(() => super.updateEmbeddedDocuments(n, l, op), { sempre: !!op.epmManterVez || !propria });
+  }
 }
 
 /* ---------- Coleções do mundo ---------- */
@@ -486,8 +502,12 @@ export function aoMudarMesa(ev) {
   if (op.tipo === "mudar" || op.tipo === "cheio") {
     const mud = op.tipo === "mudar" ? op.mud : diferenca(ev.antes, ev.dados);
     if (coll === "combats" && opcoes.epmAnterior) doc.previous = opcoes.epmAnterior;
+    const comecou = coll === "combats" && op.tipo === "mudar" && !doc.previous?.round && opcoes.epmAnterior && mud.round === 1;
     doc.ligar(CLASSES[coll].padrao(cru));
-    Hooks.callAll(`update${N}`, doc, mud, opcoes, ev.de);
+    // Fila reordenada: ninguém terminou nem começou turno
+    Hooks.callAll(`update${N}`, doc, opcoes.epmReordem ? {} : mud, opcoes, ev.de);
+    // O Mestre começa o combate, mas quem dispara os gatilhos da ficha é o jogador dono: todos precisam saber
+    if (comecou) Hooks.callAll("combatStart", doc, { round: 1, turn: 0 });
     render({ renderContext: `update${N}`, renderData: mud });
     if (op.tipo === "cheio") for (const it of doc.items ?? []) it.render(false, {});
   } else {

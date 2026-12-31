@@ -189,7 +189,7 @@ export class ApplicationV2 {
     this.element.remove();
     await this._onClose(op);
     this._emitir("close");
-    this.element = null;
+    // `element` continua apontando para a janela já fora da página: a ficha ainda mexe nela no quadro seguinte
     Hooks.callAll("epmJanelaFechou", this);
     return this;
   }
@@ -281,6 +281,8 @@ export class DocumentSheetV2 extends ApplicationV2 {
   async _prepareContext() { const d = this.document; return { document: d, source: d._source, editable: this.isEditable, user: game.user, rootId: this.id }; }
   async _render(op) {
     if (!this.rendered && op.force && !this.isVisible) { ui.notifications.warn("Você não tem permissão para ver esta ficha."); return this; }
+    // O Mestre tirou a permissão com a ficha aberta (sem esperar: fechar espera a fila deste desenho)
+    if (this.rendered && !this.isVisible) { this.close(); return this; }
     return super._render(op);
   }
   _processFormData(_ev, _form, fd) { return expandObject(fd.object); }
